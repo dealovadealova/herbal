@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="HerbaFlow" />
-  <link id="pwa-manifest-link" rel="manifest" href="manifest.json" />
+  <link id="pwa-manifest-link" rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2314532d'/%3E%3Cstop offset='100%25' stop-color='%232d6a4f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M48 16C30 16 18 26 18 44c0 2 0 4 .5 5.5 1.5.5 3.5.5 5.5.5 18 0 24-12 24-34z' fill='%23d8f3dc'/%3E%3Cpath d='M19 46c8-8 16-15 26-23' stroke='%2314532d' stroke-width='3.5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
   <link id="apple-touch-icon-link" rel="apple-touch-icon" href="" />
   <title>HerbaFlow — Peracik Herbal Alami, Khasanah &amp; Flowchart Interaktif</title>
@@ -146,7 +146,7 @@
       <div class="flex items-center gap-2 shrink-0">
         <button
           id="btn-pwa-install-header"
-          onclick="triggerPwaInstall()"
+          onclick="handleInstallClick()"
           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-botanical-primary to-botanical-primaryLight hover:brightness-110 text-white text-xs font-bold shadow-soft transition-all active:scale-95"
           title="Instal HerbaFlow ke Layar Utama"
         >
@@ -655,11 +655,77 @@
         <p class="text-[11px] text-emerald-100/90 mt-0.5 leading-snug">Akses 40 resep &amp; 32 khasanah lebih cepat, 100% offline.</p>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="triggerPwaInstall()" class="px-3 py-2 rounded-xl bg-botanical-turmeric hover:bg-amber-600 text-white text-xs font-extrabold shadow-md transition-all">
+        <button onclick="handleInstallClick()" class="px-3 py-2 rounded-xl bg-botanical-turmeric hover:bg-amber-600 text-white text-xs font-extrabold shadow-md transition-all">
           Instal
         </button>
         <button onclick="dismissPwaBanner()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white/80 transition-colors" title="Tutup">
           <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PWA INSTALL GUIDE MODAL ==================== -->
+  <div id="pwa-guide-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4 no-print" onclick="if(event.target.id==='pwa-guide-modal') closePwaGuideModal()">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-emerald-900/10" onclick="event.stopPropagation()">
+      <div class="bg-gradient-to-r from-[#14532d] to-botanical-primaryLight text-white p-5 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center">
+            <i data-lucide="smartphone" class="w-5 h-5 text-botanical-gold"></i>
+          </div>
+          <div>
+            <h3 class="font-serif font-extrabold text-lg leading-tight">Instal Aplikasi HerbaFlow</h3>
+            <p class="text-xs text-emerald-100/90">Buka instan dari Layar Utama seperti aplikasi asli</p>
+          </div>
+        </div>
+        <button onclick="closePwaGuideModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+        <!-- Live Status Badges -->
+        <div class="flex flex-wrap gap-2">
+          <span id="pwa-status-network" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-bold border border-emerald-200">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Online
+          </span>
+          <span id="pwa-status-mode" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-900 text-xs font-bold border border-amber-200">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Siap Diinstal (PWA)
+          </span>
+        </div>
+
+        <!-- Dynamic Instructions (iOS / Android / Desktop) -->
+        <div id="pwa-guide-steps" class="space-y-2.5 text-xs sm:text-sm text-gray-700"></div>
+
+        <!-- Native Install Trigger inside Modal (shown if deferredPrompt available) -->
+        <button id="btn-pwa-install-modal" onclick="handleInstallClick()" class="hidden w-full py-2.5 rounded-xl bg-botanical-turmeric hover:bg-amber-600 text-white font-bold text-sm transition-colors flex items-center justify-center gap-2 shadow-md">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          Instal Sekarang (1-Klik)
+        </button>
+
+        <!-- Cloudflare Pages / Hosting Helper: Download manifest.json & sw.js -->
+        <div class="p-3.5 rounded-2xl bg-amber-50/90 border border-amber-200 space-y-2.5">
+          <div class="flex items-center gap-1.5 text-xs font-extrabold text-amber-950">
+            <i data-lucide="cloud-upload" class="w-4 h-4 text-botanical-turmeric shrink-0"></i>
+            <span>Untuk Pemilik Web / Hosting Cloudflare Pages:</span>
+          </div>
+          <p class="text-[11px] text-amber-900 leading-relaxed">
+            Agar tombol <strong>Instal 1-Klik Native</strong> langsung muncul di Android &amp; Desktop, unduh 2 file pendukung PWA di bawah lalu upload ke folder yang sama dengan <code>index.html</code>:
+          </p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="downloadPwaManifestFile()" class="py-2 px-3 rounded-xl bg-white hover:bg-emerald-50 text-botanical-primary border border-emerald-900/15 text-[11px] font-bold flex items-center justify-center gap-1.5 shadow-sm transition-colors">
+              <i data-lucide="file-json" class="w-3.5 h-3.5 text-botanical-primaryLight"></i>
+              Unduh manifest.json
+            </button>
+            <button type="button" onclick="downloadPwaSwFile()" class="py-2 px-3 rounded-xl bg-white hover:bg-emerald-50 text-botanical-primary border border-emerald-900/15 text-[11px] font-bold flex items-center justify-center gap-1.5 shadow-sm transition-colors">
+              <i data-lucide="file-code" class="w-3.5 h-3.5 text-botanical-turmeric"></i>
+              Unduh sw.js
+            </button>
+          </div>
+        </div>
+
+        <button onclick="closePwaGuideModal()" class="w-full py-2.5 rounded-xl bg-botanical-primary hover:bg-botanical-primaryLight text-white font-bold text-sm transition-colors">
+          Tutup
         </button>
       </div>
     </div>
@@ -2266,35 +2332,35 @@
         for (let i = 0; i < localStorage.length; i++) {
           const k = localStorage.key(i);
           if (k && k.startsWith('herbaflow_img_v') && k !== 'herbaflow_img_v5_strict_part') {
+        // Hapus otomatis seluruh cache foto versi lama (selain v6 fast)
+        const keysToRemove = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith('herbaflow_img_v') && k !== 'herbaflow_img_v6_fast') {
             keysToRemove.push(k);
           }
         }
         keysToRemove.forEach(k => localStorage.removeItem(k));
 
-        const imgC = localStorage.getItem('herbaflow_img_v5_strict_part');
+        const imgC = localStorage.getItem('herbaflow_img_v6_fast');
         if (imgC) state.wikiImgCache = JSON.parse(imgC);
       } catch (e) {}
     }
 
     function saveWikiImgCache() {
       try {
-        localStorage.setItem('herbaflow_img_v5_strict_part', JSON.stringify(state.wikiImgCache));
+        localStorage.setItem('herbaflow_img_v6_fast', JSON.stringify(state.wikiImgCache));
       } catch (e) {}
     }
 
     function refreshBotanicalPhotos() {
       try {
-        localStorage.removeItem('herbaflow_img_v5_strict_part');
+        localStorage.removeItem('herbaflow_img_v6_fast');
       } catch (e) {}
       state.wikiImgCache = {};
+      resetPhotoQueue();
       renderHerbs();
       showToast('Cache foto dibersihkan! Memuat ulang foto bagian fisik asli...');
-    }
-
-    function saveWikiImgCache() {
-      try {
-        localStorage.setItem('herbaflow_img_v3_cache', JSON.stringify(state.wikiImgCache));
-      } catch (e) {}
     }
 
     function saveStorage() {
@@ -2856,6 +2922,160 @@
       renderCatalog();
     }
 
+    function setHerbPartFilter(part) {
+      state.selectedHerbPart = part;
+      renderHerbs();
+    }
+
+    // SVG Botanis Artistik Spesifik per Bagian Fisik (Fallback Anti-Kosong & Anti-Macet)
+    function getPartSpecificFallbackSVG(partType) {
+      if (partType === 'rimpang') {
+        return `<svg viewBox="0 0 120 80" class="w-20 h-14 text-amber-200/95" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 46c6-12 18-16 30-12 8 2 14-8 24-6 10 2 18 10 16 20-2 10-14 14-24 10-8-3-14 4-24 4-12 0-26-4-22-16z" fill="currentColor" fill-opacity="0.22"/><path d="M44 35c-2 6-1 14 2 20M62 32c-1 7 0 15 3 21M78 36c-1 5 0 11 2 16" stroke-opacity="0.7"/></svg>`;
+      }
+      if (partType === 'daun') {
+        return `<svg viewBox="0 0 120 80" class="w-20 h-14 text-emerald-200/95" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M26 62C28 32 54 16 94 18c-2 34-22 50-56 46-4 0-8-1-12-2z" fill="currentColor" fill-opacity="0.22"/><path d="M24 64L84 24M44 50l14 4M58 40l12 3M50 46l-4-12" stroke-opacity="0.8"/></svg>`;
+      }
+      if (partType === 'bunga') {
+        return `<svg viewBox="0 0 120 80" class="w-20 h-14 text-rose-200/95" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="60" cy="40" r="9" fill="currentColor" fill-opacity="0.35"/><path d="M60 31c-6-14 6-20 12-10 4 6-2 12-12 10zM69 40c14-6 20 6 10 12-6 4-12-2-10-12zM60 49c6 14-6 20-12 10-4-6 2-12 12-10zM51 40c-14 6-20-6-10-12 6-4 12 2 10 12z" fill="currentColor" fill-opacity="0.2"/></svg>`;
+      }
+      if (partType === 'biji' || partType === 'buah') {
+        return `<svg viewBox="0 0 120 80" class="w-20 h-14 text-lime-200/95" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="42" cy="44" rx="14" ry="20" transform="rotate(-20 42 44)" fill="currentColor" fill-opacity="0.22"/><ellipse cx="76" cy="40" rx="13" ry="19" transform="rotate(18 76 40)" fill="currentColor" fill-opacity="0.22"/><path d="M40 30c2 10 2 20 0 28M76 26c-2 10-2 18 0 26" stroke-opacity="0.7"/></svg>`;
+      }
+      if (partType === 'kulit_kayu' || partType === 'batang') {
+        return `<svg viewBox="0 0 120 80" class="w-20 h-14 text-orange-200/95" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="24" y="28" width="72" height="14" rx="7" transform="rotate(-12 60 35)" fill="currentColor" fill-opacity="0.22"/><rect x="26" y="44" width="70" height="13" rx="6.5" transform="rotate(8 61 50)" fill="currentColor" fill-opacity="0.22"/></svg>`;
+      }
+      return `<svg viewBox="0 0 120 80" class="w-20 h-14 text-amber-200/95" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M60 16C44 36 38 46 38 54a22 22 0 0 0 44 0c0-8-6-18-22-38z" fill="currentColor" fill-opacity="0.24"/></svg>`;
+    }
+
+    function showHerbImgSuccess(herbId) {
+      const shimmer = document.getElementById(`herb-shimmer-${herbId}`);
+      const img = document.getElementById(`herb-img-${herbId}`);
+      const fallback = document.getElementById(`herb-fallback-${herbId}`);
+      if (shimmer) shimmer.classList.add('hidden');
+      if (fallback) { fallback.classList.add('hidden'); fallback.classList.remove('flex'); }
+      if (img) {
+        img.classList.remove('hidden', 'opacity-0');
+        img.classList.add('opacity-100');
+      }
+    }
+
+    function showHerbImgFallback(herbId) {
+      const shimmer = document.getElementById(`herb-shimmer-${herbId}`);
+      const img = document.getElementById(`herb-img-${herbId}`);
+      const fallback = document.getElementById(`herb-fallback-${herbId}`);
+      if (shimmer) shimmer.classList.add('hidden');
+      if (img) { img.classList.add('hidden', 'opacity-0'); img.classList.remove('opacity-100'); }
+      if (fallback) { fallback.classList.remove('hidden'); fallback.classList.add('flex'); }
+    }
+
+    function applyHerbImageSrc(herbId, url) {
+      const img = document.getElementById(`herb-img-${herbId}`);
+      if (!img || !url) {
+        showHerbImgFallback(herbId);
+        return;
+      }
+      img.onload = () => showHerbImgSuccess(herbId);
+      img.onerror = () => showHerbImgFallback(herbId);
+      img.src = url;
+      if (img.complete && img.naturalWidth > 0) {
+        showHerbImgSuccess(herbId);
+      }
+    }
+
+    function reloadSingleHerbPhoto(herbId, event) {
+      if (event) event.stopPropagation();
+      const herb = MATERIA_MEDICA.find(h => h.id === herbId);
+      if (!herb) return;
+      delete state.wikiImgCache[herbId];
+      saveWikiImgCache();
+
+      const shimmer = document.getElementById(`herb-shimmer-${herbId}`);
+      const fallback = document.getElementById(`herb-fallback-${herbId}`);
+      const img = document.getElementById(`herb-img-${herbId}`);
+      if (fallback) { fallback.classList.add('hidden'); fallback.classList.remove('flex'); }
+      if (img) { img.classList.add('opacity-0'); img.classList.remove('opacity-100', 'hidden'); img.removeAttribute('src'); }
+      if (shimmer) shimmer.classList.remove('hidden');
+
+      enqueueHerbPhotoFetch(herb, true);
+    }
+
+    // Async Concurrency Queue (Max 3 concurrent) + IntersectionObserver Lazy Loading
+    const photoQueue = {
+      pending: [],
+      queuedIds: new Set(),
+      activeCount: 0,
+      maxConcurrent: 3,
+      observer: null
+    };
+
+    function resetPhotoQueue() {
+      photoQueue.pending = [];
+      photoQueue.queuedIds.clear();
+      if (photoQueue.observer) {
+        try { photoQueue.observer.disconnect(); } catch (e) {}
+        photoQueue.observer = null;
+      }
+    }
+
+    function enqueueHerbPhotoFetch(herb, priority = false) {
+      if (!herb || photoQueue.queuedIds.has(herb.id)) return;
+      photoQueue.queuedIds.add(herb.id);
+      if (priority) photoQueue.pending.unshift(herb);
+      else photoQueue.pending.push(herb);
+      processPhotoQueue();
+    }
+
+    function processPhotoQueue() {
+      while (photoQueue.activeCount < photoQueue.maxConcurrent && photoQueue.pending.length > 0) {
+        const herb = photoQueue.pending.shift();
+        photoQueue.activeCount++;
+        fetchStrictPartImages(herb)
+          .catch(() => showHerbImgFallback(herb.id))
+          .finally(() => {
+            photoQueue.activeCount--;
+            photoQueue.queuedIds.delete(herb.id);
+            processPhotoQueue();
+          });
+      }
+    }
+
+    function initHerbLazyObserver(herbsList) {
+      resetPhotoQueue();
+      const herbMap = new Map(herbsList.map(h => [h.id, h]));
+
+      if ('IntersectionObserver' in window) {
+        photoQueue.observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            const herbId = entry.target.dataset.herbId;
+            photoQueue.observer.unobserve(entry.target);
+            const herb = herbMap.get(herbId);
+            if (!herb) return;
+            const cached = state.wikiImgCache[herbId];
+            if (cached && cached.images && cached.images[0] && cached.images[0].thumb) {
+              applyHerbImageSrc(herbId, cached.images[0].thumb);
+            } else {
+              enqueueHerbPhotoFetch(herb);
+            }
+          });
+        }, { rootMargin: '200px' });
+
+        document.querySelectorAll('[data-herb-photo-box]').forEach(el => {
+          photoQueue.observer.observe(el);
+        });
+      } else {
+        // Fallback for older browsers without IntersectionObserver
+        herbsList.forEach(h => {
+          const cached = state.wikiImgCache[h.id];
+          if (cached && cached.images && cached.images[0] && cached.images[0].thumb) {
+            applyHerbImageSrc(h.id, cached.images[0].thumb);
+          } else {
+            enqueueHerbPhotoFetch(h);
+          }
+        });
+      }
+    }
+
     function renderHerbs() {
       const parts = ['Semua', 'Rimpang', 'Daun', 'Bunga', 'Biji & Buah', 'Rempah/Lainnya'];
       document.getElementById('herbs-part-filters').innerHTML = parts.map(part => {
@@ -2879,39 +3099,36 @@
       if (filtered.length === 0) {
         grid.innerHTML = '';
         empty.classList.remove('hidden');
-        lucide.createIcons();
+        safeCreateIcons();
         return;
       }
 
       empty.classList.add('hidden');
       grid.innerHTML = filtered.map(h => {
-        const cached = state.wikiImgCache[h.id];
-        const firstImg = cached && cached.images && cached.images[0];
-        const hasCachedThumb = firstImg && firstImg.thumb;
+        const fallbackSvg = getPartSpecificFallbackSVG(h.partType);
         return `
           <article class="bg-white rounded-2xl border border-emerald-900/10 overflow-hidden shadow-soft hover:shadow-card transition-all flex flex-col justify-between">
             <div>
-              <!-- Real Botanical Photo Header (16:10) -->
-              <div onclick="openHerbLightbox('${h.id}')" class="relative aspect-[16/10] w-full overflow-hidden bg-botanical-sageSoft cursor-zoom-in group">
+              <!-- Real Botanical Photo Header (16:10) with Lazy Observer -->
+              <div data-herb-photo-box="1" data-herb-id="${h.id}" onclick="openHerbLightbox('${h.id}')" class="relative aspect-[16/10] w-full overflow-hidden bg-botanical-sageSoft cursor-zoom-in group">
                 <!-- Shimmer placeholder while loading -->
-                <div id="herb-shimmer-${h.id}" class="${hasCachedThumb ? 'hidden' : ''} absolute inset-0 photo-shimmer"></div>
+                <div id="herb-shimmer-${h.id}" class="absolute inset-0 photo-shimmer"></div>
 
                 <!-- Botanical Photo -->
                 <img
                   id="herb-img-${h.id}"
-                  src="${hasCachedThumb ? firstImg.thumb : ''}"
                   alt="${h.name} - ${h.wujudLabel} (${h.latin})"
-                  loading="lazy"
-                  class="${hasCachedThumb ? 'opacity-100' : 'opacity-0'} w-full h-full object-cover group-hover:scale-105 transition-all duration-500"
-                  onload="handleHerbImgLoad('${h.id}')"
-                  onerror="handleHerbImgError('${h.id}')"
+                  class="opacity-0 w-full h-full object-cover group-hover:scale-105 transition-all duration-500"
                 />
 
-                <!-- Offline / Error Elegant Fallback -->
-                <div id="herb-fallback-${h.id}" class="hidden absolute inset-0 bg-gradient-to-br from-botanical-primary via-botanical-primaryLight to-emerald-700 flex flex-col items-center justify-center text-white p-4 text-center">
-                  <span class="text-4xl mb-1.5">${h.emoji}</span>
-                  <span class="font-serif italic text-xs text-emerald-100">${h.latin}</span>
-                  <span class="text-[10px] text-emerald-200/90 mt-0.5">Wujud: ${h.wujudLabel || h.part}</span>
+                <!-- Offline / Timeout Artistic Botanical SVG Fallback -->
+                <div id="herb-fallback-${h.id}" class="hidden absolute inset-0 bg-gradient-to-br from-botanical-primary via-botanical-primaryLight to-emerald-800 flex-col items-center justify-center text-white p-3 text-center">
+                  ${fallbackSvg}
+                  <span class="font-serif italic text-xs text-emerald-100 mt-1">${h.latin}</span>
+                  <span class="text-[10px] text-emerald-200/90">Wujud: ${h.wujudLabel || h.part}</span>
+                  <button type="button" onclick="reloadSingleHerbPhoto('${h.id}', event)" class="mt-2 px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white text-[10px] font-bold border border-white/25 transition-colors">
+                    ↻ Muat Ulang Foto
+                  </button>
                 </div>
 
                 <!-- Plant Part & Wujud Focus Badge -->
@@ -2957,25 +3174,35 @@
         `;
       }).join('');
 
-      lucide.createIcons();
-      // Fetch missing Wikimedia Commons strict part-matched photos lazily in background
-      filtered.forEach(h => {
-        if (!state.wikiImgCache[h.id] || !state.wikiImgCache[h.id].images || state.wikiImgCache[h.id].images.length === 0) {
-          fetchStrictPartImages(h);
-        }
-      });
+      safeCreateIcons();
+      initHerbLazyObserver(filtered);
     }
+
+    async function fetchWithTimeout(url, timeoutMs = 6000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        return res;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function isValidRasterUrl(url) {
+      if (!url) return false;
+      const lower = url.toLowerCase().split('?')[0];
+      return lower.endsWith('.jpg') || lower.endsWith('.jpeg') || lower.endsWith('.png') || lower.endsWith('.webp');
+    }
+
     function scoreCommonsCandidate(item, herb) {
       const titleRaw = (item.title || '').toLowerCase();
       const info = item.imageinfo && item.imageinfo[0];
       if (!info) return -999;
 
       const mime = (info.mime || '').toLowerCase();
-      if (mime !== 'image/jpeg' && mime !== 'image/png' && mime !== 'image/webp') return -999;
-
-      const metaDesc = (info.extmetadata?.ImageDescription?.value || '').replace(/<[^>]+>/g, ' ').toLowerCase();
-      const metaCats = (info.extmetadata?.Categories?.value || '').toLowerCase();
-      const combined = `${titleRaw} ${metaDesc} ${metaCats}`;
+      if (mime && mime !== 'image/jpeg' && mime !== 'image/png' && mime !== 'image/webp') return -999;
+      if (!isValidRasterUrl(info.thumburl || info.url)) return -999;
 
       // HARD REJECT file bukan foto asli
       const hardRejectWords = [
@@ -2983,7 +3210,7 @@
         'herbarium', 'specimen', 'köhler', 'koehler', 'diagram', 'map', 'stamp',
         'logo', 'icon', 'kew', 'botanical plate', 'painting', 'watercolor'
       ];
-      if (hardRejectWords.some(w => combined.includes(w))) return -999;
+      if (hardRejectWords.some(w => titleRaw.includes(w))) return -999;
 
       let score = 0;
       const pt = herb.partType || 'lainnya';
@@ -3000,43 +3227,42 @@
           'tree', 'habit', 'sprout', 'blüte', 'blatt', 'pflanze', 'bunga',
           'daun', 'tanaman', 'pohon', 'powder', 'bubuk'
         ];
-        bonusWords.forEach(w => { if (combined.includes(w)) score += 60; });
-        penaltyWords.forEach(w => { if (titleRaw.includes(w)) score -= 120; });
-        // Wajib skor > 0 agar tidak pernah meloloskan foto daun/bunga untuk rimpang
+        bonusWords.forEach(w => { if (titleRaw.includes(w)) score += 60; });
+        penaltyWords.forEach(w => { if (titleRaw.includes(w)) score -= 140; });
         return score > 0 ? score : -500;
       }
 
       if (pt === 'daun') {
         const bonusWords = ['leaf', 'leaves', 'foliage', 'daun', 'blad', 'blatt', 'feuille'];
         const penaltyWords = ['root', 'rhizome', 'bark', 'wood', 'seed', 'fruit', 'capsule', 'tablet', 'powder', 'bottle', 'oil', 'akar', 'biji', 'buah'];
-        bonusWords.forEach(w => { if (combined.includes(w)) score += 50; });
+        bonusWords.forEach(w => { if (titleRaw.includes(w)) score += 50; });
         penaltyWords.forEach(w => { if (titleRaw.includes(w)) score -= 90; });
-        return score;
+        return score >= 0 ? score + 10 : -200;
       }
 
       if (pt === 'batang') {
         const bonusWords = ['stalk', 'stalks', 'stem', 'stems', 'wood', 'heartwood', 'chips', 'shavings', 'lemongrass', 'serai', 'secang', 'batang', 'kayu'];
         const penaltyWords = ['flower', 'seed', 'oil', 'bottle', 'plantation', 'field'];
         if (herb.id === 'kayu_secang') penaltyWords.push('leaf', 'leaves', 'tree', 'pohon', 'daun');
-        bonusWords.forEach(w => { if (combined.includes(w)) score += 50; });
-        penaltyWords.forEach(w => { if (titleRaw.includes(w)) score -= 90; });
+        bonusWords.forEach(w => { if (titleRaw.includes(w)) score += 50; });
+        penaltyWords.forEach(w => { if (titleRaw.includes(w)) score -= 100; });
         return score > 0 ? score : -200;
       }
 
       if (pt === 'kulit_kayu') {
         const bonusWords = ['bark', 'stick', 'sticks', 'quill', 'quills', 'cinnamon', 'dried', 'spice'];
         const penaltyWords = ['tree', 'leaf', 'leaves', 'flower', 'blossom', 'plant', 'pohon', 'daun', 'bunga', 'powder'];
-        bonusWords.forEach(w => { if (combined.includes(w)) score += 60; });
-        penaltyWords.forEach(w => { if (titleRaw.includes(w)) score -= 120; });
+        bonusWords.forEach(w => { if (titleRaw.includes(w)) score += 60; });
+        penaltyWords.forEach(w => { if (titleRaw.includes(w)) score -= 130; });
         return score > 0 ? score : -500;
       }
 
       if (pt === 'bunga') {
         const bonusWords = ['flower', 'flowers', 'blossom', 'petal', 'calyx', 'bud', 'buds', 'clove', 'cloves', 'bunga', 'kelopak', 'cengkeh'];
         const penaltyWords = ['root', 'bark', 'trunk', 'plantation', 'powder', 'oil'];
-        bonusWords.forEach(w => { if (combined.includes(w)) score += 50; });
+        bonusWords.forEach(w => { if (titleRaw.includes(w)) score += 50; });
         penaltyWords.forEach(w => { if (titleRaw.includes(w)) score -= 90; });
-        return score;
+        return score >= 0 ? score + 10 : -200;
       }
 
       if (pt === 'biji' || pt === 'buah') {
@@ -3046,14 +3272,12 @@
           'cardamom', 'coriander', 'nigella', 'chia', 'tamarind', 'cut', 'halved'
         ];
         const penaltyWords = ['flower', 'blossom', 'leaf', 'leaves', 'tree', 'plant', 'plantation', 'pohon', 'daun', 'bunga', 'powder'];
-        bonusWords.forEach(w => { if (combined.includes(w)) score += 50; });
-        penaltyWords.forEach(w => { if (titleRaw.includes(w)) score -= 100; });
+        bonusWords.forEach(w => { if (titleRaw.includes(w)) score += 50; });
+        penaltyWords.forEach(w => { if (titleRaw.includes(w)) score -= 110; });
         return score > 0 ? score : -200;
       }
 
-      // partType === 'lainnya' (misal madu)
-      score += 20;
-      return score;
+      return 20;
     }
 
     async function fetchStrictPartImages(herb) {
@@ -3063,12 +3287,12 @@
 
       const scoredMap = new Map();
 
-      // Telusuri query spesifik satu per satu di Wikimedia Commons (20 kandidat per query)
+      // Jalur (a): Wikimedia Commons cepat (gsrlimit=12, timeout 6 detik)
       for (const qStr of queries) {
         try {
           const q = encodeURIComponent(qStr);
-          const commonsUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=20&gsrsearch=${q}&prop=imageinfo&iiprop=url|mime|extmetadata&iiurlwidth=640&format=json&origin=*`;
-          const res = await fetch(commonsUrl);
+          const commonsUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch=${q}&prop=imageinfo&iiprop=url|mime&iiurlwidth=640&format=json&origin=*`;
+          const res = await fetchWithTimeout(commonsUrl, 6000);
           if (!res.ok) continue;
           const data = await res.json();
           const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
@@ -3084,19 +3308,14 @@
 
             const existing = scoredMap.get(original);
             if (!existing || sc > existing.score) {
-              scoredMap.set(original, {
-                thumb,
-                original,
-                score: sc,
-                source: 'Wikimedia Commons'
-              });
+              scoredMap.set(original, { thumb, original, score: sc, source: 'Wikimedia Commons' });
             }
           }
 
-          // Jika sudah dapat minimal 3 foto skor tinggi (>= 60), tidak perlu lanjut ke query cadangan
-          const highQualityCount = [...scoredMap.values()].filter(x => x.score >= 60).length;
-          if (highQualityCount >= 3) break;
-        } catch (e) {}
+          if (scoredMap.size >= 3) break;
+        } catch (e) {
+          // Timeout atau offline -> lanjut ke query/fallback berikutnya
+        }
       }
 
       const candidates = [...scoredMap.values()]
@@ -3104,24 +3323,29 @@
         .slice(0, 5)
         .map(({ thumb, original, source }) => ({ thumb, original, source }));
 
-      // JANGAN PERNAH fallback ke Wikipedia summary untuk rimpang, kulit_kayu, batang, atau biji
-      const noWikiFallbackTypes = ['rimpang', 'kulit_kayu', 'batang', 'biji'];
-      if (candidates.length === 0 && !noWikiFallbackTypes.includes(herb.partType)) {
+      // Jalur (b): Fallback cepat ke Wikipedia REST summary (hanya jika lolos filter ekstensi & bukan foto daun untuk rimpang/kulit)
+      if (candidates.length === 0) {
+        const strictNoPlantTypes = ['rimpang', 'kulit_kayu', 'batang', 'biji'];
         const endpoints = [
           `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(herb.wikiTitle)}`,
           `https://id.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(herb.wikiId)}`
         ];
         for (const url of endpoints) {
           try {
-            const res = await fetch(url);
+            const res = await fetchWithTimeout(url, 6000);
             if (!res.ok) continue;
             const data = await res.json();
             const thumb = data.thumbnail?.source;
             const original = data.originalimage?.source || thumb;
-            if (thumb) {
-              candidates.push({ thumb, original, source: 'Wikipedia' });
-              break;
+            if (!thumb || !isValidRasterUrl(thumb)) continue;
+
+            const lowerUrl = thumb.toLowerCase();
+            if (strictNoPlantTypes.includes(herb.partType)) {
+              const forbidden = ['leaf', 'leaves', 'flower', 'blossom', 'plant', 'tree', 'bush', 'garden', 'field', 'daun', 'bunga', 'pohon'];
+              if (forbidden.some(w => lowerUrl.includes(w))) continue;
             }
+            candidates.push({ thumb, original, source: 'Wikipedia' });
+            break;
           } catch (e) {}
         }
       }
@@ -3129,16 +3353,12 @@
       if (candidates.length > 0) {
         state.wikiImgCache[herb.id] = { images: candidates };
         saveWikiImgCache();
-        const img = document.getElementById(`herb-img-${herb.id}`);
-        if (img) img.src = candidates[0].thumb;
+        applyHerbImageSrc(herb.id, candidates[0].thumb);
         return state.wikiImgCache[herb.id];
       }
 
-      // Offline atau tidak ada foto yang lolos filter ketat -> tampilkan fallback elegan
-      const shimmer = document.getElementById(`herb-shimmer-${herb.id}`);
-      const fallback = document.getElementById(`herb-fallback-${herb.id}`);
-      if (shimmer) shimmer.classList.add('hidden');
-      if (fallback) fallback.classList.remove('hidden');
+      // Gagal / timeout / offline -> WAJIB segera lepas loading shimmer & tampilkan SVG botanis spesifik
+      showHerbImgFallback(herb.id);
       return null;
     }
 
@@ -3736,17 +3956,241 @@
       const appleLink = document.getElementById('apple-touch-icon-link');
       if (appleLink && icon192) appleLink.href = icon192;
 
-      // 2. Fallback dynamic manifest if external manifest.json is missing
-      fetch('manifest.json', { method: 'HEAD' }).then(res => {
+      // 2. Fallback dynamic manifest if external ./manifest.json is missing (404)
+      fetch('./manifest.json', { method: 'HEAD' }).then(res => {
         if (!res.ok) attachDynamicManifest(icon192, icon512);
       }).catch(() => {
         attachDynamicManifest(icon192, icon512);
       });
 
       // 3. Register Service Worker safely (no console error in local/preview)
-      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      try {
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+      } catch (e) {}
+
+      // 4. Listen for native install prompt (Android Chrome / Desktop Chrome / Edge)
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        state.deferredPwaPrompt = e;
+        const modalBtn = document.getElementById('btn-pwa-install-modal');
+        if (modalBtn) modalBtn.classList.remove('hidden');
+        showPwaBannerIfAllowed();
+      });
+
+      window.addEventListener('appinstalled', () => {
+        state.deferredPwaPrompt = null;
+        document.getElementById('pwa-floating-banner')?.classList.add('hidden');
+        document.getElementById('btn-pwa-install-header')?.classList.add('hidden');
+        document.getElementById('btn-pwa-install-modal')?.classList.add('hidden');
+        closePwaGuideModal();
+        showToast('HerbaFlow berhasil diinstal ke perangkat Anda!');
+      });
+
+      // Hide install UI if already running in standalone PWA mode
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (isStandalone) {
+        document.getElementById('btn-pwa-install-header')?.classList.add('hidden');
+      } else {
+        setTimeout(showPwaBannerIfAllowed, 3500);
       }
+
+      window.addEventListener('online', updatePwaStatusBadges);
+      window.addEventListener('offline', updatePwaStatusBadges);
+    }
+
+    function attachDynamicManifest(icon192, icon512) {
+      try {
+        const manifest = {
+          name: "HerbaFlow — Peracik Herbal Alami & Flowchart",
+          short_name: "HerbaFlow",
+          description: "Aplikasi Peracik Herbal Alami 100% Offline & Gratis dengan 40 Resep, 32 Khasanah Herbal, & Flowchart 5 Tahap.",
+          start_url: "./",
+          display: "standalone",
+          background_color: "#FAF8F4",
+          theme_color: "#14532d",
+          icons: [
+            ...(icon192 ? [{ src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" }] : []),
+            ...(icon512 ? [{ src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }] : [])
+          ]
+        };
+        const dataUri = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
+        const manifestLink = document.getElementById('pwa-manifest-link');
+        if (manifestLink) manifestLink.href = dataUri;
+      } catch (e) {}
+    }
+
+    function showPwaBannerIfAllowed() {
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (isStandalone || sessionStorage.getItem('herbaflow_pwa_banner_dismissed') === '1') return;
+      const banner = document.getElementById('pwa-floating-banner');
+      if (banner) {
+        banner.classList.remove('hidden');
+        safeCreateIcons();
+      }
+    }
+
+    function dismissPwaBanner() {
+      sessionStorage.setItem('herbaflow_pwa_banner_dismissed', '1');
+      document.getElementById('pwa-floating-banner')?.classList.add('hidden');
+    }
+
+    async function handleInstallClick() {
+      if (state.deferredPwaPrompt) {
+        try {
+          state.deferredPwaPrompt.prompt();
+          const { outcome } = await state.deferredPwaPrompt.userChoice;
+          if (outcome === 'accepted') {
+            document.getElementById('pwa-floating-banner')?.classList.add('hidden');
+            closePwaGuideModal();
+            showToast('HerbaFlow sedang dipasang ke perangkat Anda!');
+          }
+          state.deferredPwaPrompt = null;
+          return;
+        } catch (e) {}
+      }
+      openPwaGuideModal();
+    }
+    const triggerPwaInstall = handleInstallClick;
+
+    function downloadTextFile(filename, content, mimeType) {
+      try {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`File ${filename} berhasil diunduh!`);
+      } catch (e) {
+        showToast(`Gagal mengunduh ${filename}.`, 'warning');
+      }
+    }
+
+    function downloadPwaManifestFile() {
+      const icon192 = generatePwaIconDataUrl(192);
+      const icon512 = generatePwaIconDataUrl(512);
+      const manifestObj = {
+        name: "HerbaFlow — Peracik Herbal Alami & Flowchart",
+        short_name: "HerbaFlow",
+        description: "Aplikasi Peracik Herbal Alami 100% Offline & Gratis dengan 40 Resep, 32 Khasanah Herbal, & Flowchart 5 Tahap.",
+        start_url: "./",
+        scope: "./",
+        display: "standalone",
+        background_color: "#FAF8F4",
+        theme_color: "#14532d",
+        icons: [
+          { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+          { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+        ]
+      };
+      downloadTextFile('manifest.json', JSON.stringify(manifestObj, null, 2), 'application/manifest+json');
+    }
+
+    function downloadPwaSwFile() {
+      const swCode = `const CACHE_NAME = 'herbaflow-pwa-v1';
+const CORE_ASSETS = ['./', './index.html', './manifest.json'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  event.respondWith(
+    caches.match(event.request).then((cached) => {
+      const fetched = fetch(event.request)
+        .then((res) => {
+          if (res && res.status === 200 && res.type === 'basic') {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }
+          return res;
+        })
+        .catch(() => cached);
+      return cached || fetched;
+    })
+  );
+});
+`;
+      downloadTextFile('sw.js', swCode, 'application/javascript');
+    }
+
+    function updatePwaStatusBadges() {
+      const netEl = document.getElementById('pwa-status-network');
+      const modeEl = document.getElementById('pwa-status-mode');
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (netEl) {
+        netEl.innerHTML = navigator.onLine
+          ? '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Online (Siap Sinkron Foto)'
+          : '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Offline (Resep Tetap Aktif)';
+      }
+      if (modeEl) {
+        modeEl.innerHTML = isStandalone
+          ? '<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Sudah Terinstal'
+          : '<i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Siap Diinstal (PWA)';
+      }
+      safeCreateIcons();
+    }
+
+    function openPwaGuideModal() {
+      const modal = document.getElementById('pwa-guide-modal');
+      const stepsEl = document.getElementById('pwa-guide-steps');
+      const modalInstallBtn = document.getElementById('btn-pwa-install-modal');
+      const ua = navigator.userAgent || '';
+      const isIos = /iphone|ipad|ipod/i.test(ua);
+      const isAndroid = /android/i.test(ua);
+
+      if (modalInstallBtn) {
+        if (state.deferredPwaPrompt) modalInstallBtn.classList.remove('hidden');
+        else modalInstallBtn.classList.add('hidden');
+      }
+
+      if (isIos) {
+        stepsEl.innerHTML = `
+          <div class="p-3.5 rounded-2xl bg-botanical-sageSoft/70 border border-emerald-200 space-y-2">
+            <div class="font-extrabold text-botanical-primary">Cara Instal di iPhone / iPad (Safari):</div>
+            <p>1. Ketuk ikon <strong>Bagikan (Share)</strong> <span class="px-1.5 py-0.5 rounded bg-white border text-xs">⬆️</span> di bagian bawah layar Safari.</p>
+            <p>2. Pilih <strong>"Tambahkan ke Layar Utama"</strong> lalu ketuk <strong>Tambah</strong>.</p>
+          </div>
+        `;
+      } else if (isAndroid) {
+        stepsEl.innerHTML = `
+          <div class="p-3.5 rounded-2xl bg-botanical-sageSoft/70 border border-emerald-200 space-y-2">
+            <div class="font-extrabold text-botanical-primary">Cara Instal di HP Android (Chrome):</div>
+            <p>1. Ketuk ikon menu <strong>titik tiga (⋮)</strong> di pojok kanan atas Chrome.</p>
+            <p>2. Pilih <strong>"Tambahkan ke layar utama"</strong> atau <strong>"Instal aplikasi"</strong> lalu ketuk <strong>Instal</strong>.</p>
+          </div>
+        `;
+      } else {
+        stepsEl.innerHTML = `
+          <div class="p-3.5 rounded-2xl bg-botanical-sageSoft/70 border border-emerald-200 space-y-2">
+            <div class="font-extrabold text-botanical-primary">Cara Instal di PC / Laptop (Chrome &amp; Edge):</div>
+            <p>1. Klik ikon <strong>Instal (layar + panah)</strong> di ujung kanan kolom alamat browser, atau klik menu <strong>⋮ → Simpan dan bagikan → Instal HerbaFlow</strong>.</p>
+            <p>2. Klik <strong>Instal</strong> agar HerbaFlow muncul sebagai aplikasi mandiri di Desktop.</p>
+          </div>
+        `;
+      }
+
+      updatePwaStatusBadges();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      safeCreateIcons();
+    }
 
       // 4. Listen for native install prompt (Android Chrome / Desktop Chrome / Edge)
       window.addEventListener('beforeinstallprompt', (e) => {
