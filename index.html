@@ -1,0 +1,2623 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="HerbaFlow — Aplikasi konsultasi dan katalog resep herbal alami terpercaya (referensi JSR dr. Zaidul Akbar & Jamu Nusantara) lengkap dengan flowchart 5 tahap interaktif dan timer seduh." />
+  <meta name="theme-color" content="#1B4332" />
+  <title>HerbaFlow — Racik Resep Herbal Alami & Flowchart Interaktif</title>
+  
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Tailwind Configuration -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            botanical: {
+              bg: '#F8FAF7',
+              surface: '#FFFFFF',
+              primary: '#1B4332',
+              primaryLight: '#2D6A4F',
+              sage: '#D8F3DC',
+              sageSoft: '#EDF6F0',
+              turmeric: '#D97706',
+              gold: '#E9C46A',
+              goldSoft: '#FEF3C7',
+              ink: '#1F2937',
+              muted: '#6B7280',
+            }
+          },
+          boxShadow: {
+            'soft': '0 4px 20px -2px rgba(27, 67, 50, 0.06)',
+            'card': '0 10px 30px -5px rgba(27, 67, 50, 0.08)',
+            'glow': '0 0 0 3px rgba(45, 106, 79, 0.2)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #F8FAF7;
+      color: #1F2937;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F1;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #B7D4C2;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #2D6A4F;
+    }
+
+    /* Hide scrollbar for horizontal chip lists */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Brewing animation for AI loading */
+    @keyframes floatLeaf {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(6deg); }
+    }
+    @keyframes steamRise {
+      0% { opacity: 0; transform: translateY(6px) scale(0.9); }
+      50% { opacity: 0.7; }
+      100% { opacity: 0; transform: translateY(-14px) scale(1.1); }
+    }
+    .animate-float-leaf {
+      animation: floatLeaf 2.4s ease-in-out infinite;
+    }
+    .animate-steam-1 {
+      animation: steamRise 1.8s ease-out infinite;
+    }
+    .animate-steam-2 {
+      animation: steamRise 1.8s ease-out 0.6s infinite;
+    }
+    .animate-steam-3 {
+      animation: steamRise 1.8s ease-out 1.2s infinite;
+    }
+
+    /* Flowchart highlight pulse */
+    @keyframes highlightPulse {
+      0% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(217, 119, 6, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0); }
+    }
+    .step-highlight {
+      animation: highlightPulse 1.4s ease-out;
+      border-color: #D97706 !important;
+      background-color: #FFFBEB !important;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col pb-20 md:pb-0">
+
+  <!-- ==================== TOP NAVIGATION HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-emerald-900/5">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <!-- Brand Logo -->
+      <button onclick="switchTab('home')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-botanical-primary to-botanical-primaryLight flex items-center justify-center text-white shadow-soft group-hover:scale-105 transition-transform">
+          <i data-lucide="leaf" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="font-extrabold text-lg tracking-tight text-botanical-primary block leading-none">HerbaFlow</span>
+          <span class="text-[11px] font-medium text-botanical-muted tracking-wide">Racikan Herbal &amp; Flowchart</span>
+        </div>
+      </button>
+
+      <!-- Desktop Navigation Tabs -->
+      <nav class="hidden md:flex items-center gap-1 bg-botanical-bg p-1 rounded-xl border border-emerald-900/5">
+        <button id="nav-desktop-home" onclick="switchTab('home')" class="nav-btn-desktop px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          Konsultasi AI
+        </button>
+      <!-- Quick Info Pill & API Key Settings -->
+      <div class="flex items-center gap-2">
+        <span class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-botanical-sageSoft text-botanical-primary text-xs font-semibold border border-emerald-900/10">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          Referensi JSR &amp; Nusantara
+        </span>
+        <button
+          type="button"
+          onclick="openSettingsModal()"
+          id="btn-api-settings"
+          title="Pengaturan Gemini API Key"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-botanical-sageSoft text-botanical-primary text-xs font-bold border border-emerald-900/15 shadow-soft transition-all"
+        >
+          <span id="api-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <i data-lucide="settings" class="w-3.5 h-3.5"></i>
+          <span id="api-status-label" class="hidden sm:inline">API Key</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== VIEW 1: BERANDA & KONSULTASI AI ==================== -->
+    <section id="view-home" class="view-section space-y-8">
+      
+      <!-- Hero & Consultation Card -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-botanical-primary via-[#22543D] to-botanical-primaryLight text-white p-6 sm:p-10 shadow-card">
+        <!-- Decorative botanical circles -->
+        <div class="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-white/5 blur-2xl pointer-events-none"></div>
+        <div class="absolute -bottom-20 -left-16 w-60 h-60 rounded-full bg-botanical-gold/15 blur-2xl pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-emerald-50 text-xs font-semibold mb-4 border border-white/10">
+            <i data-lucide="sprout" class="w-3.5 h-3.5 text-botanical-gold"></i>
+            Asisten Racik Herbal Alami Terpercaya
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight mb-3">
+            Sampaikan Keluhan Anda, Dapatkan Resep Herbal &amp; Alur Pembuatannya
+          </h1>
+          <p class="text-emerald-100/90 text-sm sm:text-base leading-relaxed mb-6">
+            Terinspirasi dari Jurus Sehat Rasulullah (JSR dr. Zaidul Akbar) dan warisan Jamu Nusantara. Lengkap dengan takaran presisi, diagram alur (flowchart), serta timer seduh interaktif.
+          </p>
+
+          <!-- Complaint Input Form -->
+          <form id="consult-form" class="bg-white rounded-2xl p-2 sm:p-2.5 shadow-lg flex flex-col sm:flex-row gap-2">
+            <div class="flex-1 flex items-center gap-2.5 px-3 py-2">
+              <i data-lucide="stethoscope" class="w-5 h-5 text-botanical-primaryLight shrink-0"></i>
+              <input
+                id="complaint-input"
+                type="text"
+                placeholder="Contoh: asam lambung naik dan mual, atau batuk kering tenggorokan gatal..."
+                class="w-full text-sm sm:text-base text-botanical-ink placeholder-gray-400 focus:outline-none bg-transparent"
+                required
+              />
+            </div>
+            <button
+              type="submit"
+              id="btn-consult-submit"
+              class="px-5 py-3 rounded-xl bg-botanical-turmeric hover:bg-amber-600 active:scale-[0.98] text-white font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2 shadow-md shrink-0"
+            >
+              <i data-lucide="wand-2" class="w-4 h-4"></i>
+              Racik Resep AI
+            </button>
+          </form>
+
+          <!-- Quick Symptom Chips -->
+          <div class="mt-5">
+            <p class="text-xs font-semibold text-emerald-100/80 mb-2.5 flex items-center gap-1.5">
+              <i data-lucide="zap" class="w-3.5 h-3.5 text-botanical-gold"></i>
+              Atau pilih keluhan populer:
+            </p>
+            <div class="flex flex-wrap gap-2" id="symptom-chips-container">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Loading State -->
+      <div id="ai-loading-state" class="hidden rounded-2xl bg-white border border-emerald-900/10 p-8 sm:p-10 text-center shadow-soft">
+        <div class="relative w-20 h-20 mx-auto mb-4 flex items-center justify-center">
+          <div class="absolute -top-2 flex gap-1.5">
+            <span class="w-1.5 h-4 bg-emerald-400/60 rounded-full animate-steam-1"></span>
+            <span class="w-1.5 h-5 bg-amber-400/60 rounded-full animate-steam-2"></span>
+            <span class="w-1.5 h-4 bg-emerald-400/60 rounded-full animate-steam-3"></span>
+          </div>
+          <div class="w-16 h-16 rounded-2xl bg-botanical-sageSoft flex items-center justify-center text-botanical-primary animate-float-leaf border border-emerald-200">
+            <i data-lucide="cup-soda" class="w-8 h-8"></i>
+          </div>
+        </div>
+        <h3 class="text-lg font-bold text-botanical-primary mb-1">Sedang Meracik Resep Herbal Terbaik...</h3>
+        <p id="ai-loading-subtext" class="text-sm text-botanical-muted max-w-md mx-auto">
+          Menyelaraskan rimpang, rempah, takaran, dan menyusun flowchart pembuatan khusus untuk keluhan Anda.
+        </p>
+      </div>
+
+      <!-- AI Error State -->
+      <div id="ai-error-state" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-6 shadow-soft">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+          </div>
+          <div class="flex-1">
+            <h3 class="font-bold text-amber-900 text-base mb-1">Koneksi Peracik AI Sedang Sibuk</h3>
+            <p id="ai-error-message" class="text-sm text-amber-800/90 mb-4">
+              Maaf, kami belum dapat terhubung ke layanan AI saat ini. Anda dapat mencoba lagi atau langsung membuka resep herbal terkurasi yang relevan di bawah ini.
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="retryLastConsult()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition-colors">
+                Coba Lagi
+              </button>
+              <button onclick="switchTab('catalog')" class="px-4 py-2 rounded-xl bg-white border border-amber-300 text-amber-900 text-xs font-bold hover:bg-amber-100 transition-colors">
+                Buka Katalog Resep
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Featured Curated Recipes Preview -->
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-botanical-primary">Resep Terkurasi Populer</h2>
+            <p class="text-xs sm:text-sm text-botanical-muted">Siap dibuka langsung lengkap dengan flowchart &amp; timer seduh</p>
+          </div>
+          <button onclick="switchTab('catalog')" class="text-xs sm:text-sm font-bold text-botanical-primaryLight hover:text-botanical-primary flex items-center gap-1">
+            Lihat Semua <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div id="home-featured-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== VIEW 2: KATALOG RESEP ==================== -->
+    <section id="view-catalog" class="view-section hidden space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-botanical-primary">Katalog Resep Herbal</h1>
+          <p class="text-sm text-botanical-muted mt-1">Kumpulan resep herbal pilihan berbasis referensi JSR dr. Zaidul Akbar &amp; Jamu Nusantara.</p>
+        </div>
+
+        <!-- Search Box -->
+        <div class="relative w-full md:w-80">
+          <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input
+            id="catalog-search"
+            type="text"
+            placeholder="Cari keluhan atau bahan (jahe, maag)..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-emerald-900/10 text-sm focus:outline-none focus:ring-2 focus:ring-botanical-primaryLight/30 focus:border-botanical-primaryLight shadow-soft"
+          />
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="catalog-category-filters">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Catalog Grid -->
+      <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Empty Search State -->
+      <div id="catalog-empty" class="hidden text-center py-12 bg-white rounded-2xl border border-emerald-900/5">
+        <div class="w-14 h-14 rounded-2xl bg-botanical-sageSoft text-botanical-primary flex items-center justify-center mx-auto mb-3">
+          <i data-lucide="search-x" class="w-7 h-7"></i>
+        </div>
+        <h3 class="font-bold text-botanical-primary text-base">Resep tidak ditemukan</h3>
+        <p class="text-sm text-botanical-muted mt-1 mb-4">Coba kata kunci lain atau gunakan fitur Konsultasi AI untuk meracik resep khusus.</p>
+        <button onclick="switchTab('home')" class="px-4 py-2 rounded-xl bg-botanical-primary text-white text-xs font-bold hover:bg-botanical-primaryLight transition-colors">
+          Racik dengan AI
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: FAVORIT ==================== -->
+    <section id="view-favorites" class="view-section hidden space-y-6">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-botanical-primary">Resep Favorit Saya</h1>
+        <p class="text-sm text-botanical-muted mt-1">Resep yang Anda simpan tersimpan otomatis di perangkat ini untuk akses cepat.</p>
+      </div>
+
+      <div id="favorites-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Populated by JS -->
+      </div>
+
+      <div id="favorites-empty" class="hidden text-center py-14 bg-white rounded-2xl border border-emerald-900/5 shadow-soft">
+        <div class="w-16 h-16 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center mx-auto mb-3">
+          <i data-lucide="heart" class="w-8 h-8"></i>
+        </div>
+        <h3 class="font-bold text-botanical-primary text-lg">Belum Ada Resep Favorit</h3>
+        <p class="text-sm text-botanical-muted mt-1 max-w-sm mx-auto mb-5">
+          Klik tombol hati pada resep herbal yang Anda sukai agar mudah ditemukan kembali kapan saja.
+        </p>
+        <button onclick="switchTab('catalog')" class="px-5 py-2.5 rounded-xl bg-botanical-primary text-white text-sm font-bold hover:bg-botanical-primaryLight transition-colors">
+          Jelajahi Katalog Resep
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: DETAIL RESEP & FLOWCHART ==================== -->
+    <section id="view-detail" class="view-section hidden space-y-6">
+      <!-- Top Back Bar -->
+      <div class="flex items-center justify-between gap-3">
+        <button onclick="goBackFromDetail()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-emerald-900/10 text-botanical-primary text-sm font-bold hover:bg-botanical-sageSoft transition-colors shadow-soft">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          Kembali
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button id="detail-btn-copy" onclick="copyCurrentRecipe()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-emerald-900/10 text-botanical-ink text-xs sm:text-sm font-semibold hover:bg-gray-50 transition-colors shadow-soft">
+            <i data-lucide="copy" class="w-4 h-4 text-botanical-primaryLight"></i>
+            <span>Salin Resep</span>
+          </button>
+          <button id="detail-btn-fav" onclick="toggleFavoriteCurrent()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-emerald-900/10 text-botanical-ink text-xs sm:text-sm font-semibold hover:bg-rose-50 transition-colors shadow-soft">
+            <i data-lucide="heart" class="w-4 h-4"></i>
+            <span id="detail-fav-text">Simpan</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Detail Content Wrapper -->
+      <div id="detail-content" class="space-y-6">
+        <!-- Rendered dynamically by JS -->
+      </div>
+
+      <!-- Medical Disclaimer -->
+      <div class="rounded-2xl bg-slate-100/80 border border-slate-200 p-4 sm:p-5 flex items-start gap-3 text-xs text-slate-600 leading-relaxed">
+        <i data-lucide="shield-alert" class="w-5 h-5 text-slate-500 shrink-0 mt-0.5"></i>
+        <div>
+          <strong class="text-slate-800 block mb-0.5">Disclaimer Medis &amp; Keamanan</strong>
+          Informasi resep herbal pada HerbaFlow disusun untuk tujuan edukasi kesehatan alami dan pendukung kebugaran, bukan pengganti diagnosis atau pengobatan medis profesional. Jika Anda memiliki kondisi medis kronis, sedang hamil/menyusui, atau mengonsumsi obat dokter secara rutin, konsultasikan terlebih dahulu dengan dokter sebelum mengonsumsi ramuan herbal.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="mt-auto bg-white/85 backdrop-blur-sm border-t border-emerald-900/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <div class="flex flex-col items-center text-center space-y-2">
+        <div class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-botanical-sageSoft text-botanical-primary border border-emerald-200/70 mb-1">
+          <i data-lucide="leaf" class="w-4 h-4"></i>
+        </div>
+        <p class="text-sm font-bold text-botanical-primary tracking-tight">
+          WebApp ini dibuat oleh @Mas_Irkham All Reserve 2026
+        </p>
+        <p class="text-xs sm:text-sm font-medium text-botanical-muted flex items-center justify-center gap-1.5">
+          <i data-lucide="map-pin" class="w-3.5 h-3.5 text-botanical-primaryLight shrink-0"></i>
+          <span>Base_Camp : Demakan Banyubiru</span>
+        </p>
+        <p class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-botanical-sageSoft/80 text-botanical-primary text-xs font-semibold border border-emerald-900/10 mt-1">
+          <i data-lucide="heart" class="w-3.5 h-3.5 text-botanical-turmeric fill-botanical-turmeric/20"></i>
+          <span>dibuat dengan niat ibadah</span>
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-emerald-900/10 px-2 py-1.5 shadow-[0_-4px_20px_rgba(0,0,0,0.04)]">
+    <div class="grid grid-cols-3 gap-1 max-w-md mx-auto">
+      <button id="nav-mobile-home" onclick="switchTab('home')" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors">
+        <i data-lucide="sparkles" class="w-5 h-5 mb-0.5"></i>
+        <span class="text-[11px] font-bold">Konsultasi</span>
+      </button>
+      <button id="nav-mobile-catalog" onclick="switchTab('catalog')" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors">
+        <i data-lucide="book-open" class="w-5 h-5 mb-0.5"></i>
+        <span class="text-[11px] font-bold">Katalog</span>
+      </button>
+      <button id="nav-mobile-favorites" onclick="switchTab('favorites')" class="nav-btn-mobile relative flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors">
+        <div class="relative">
+          <i data-lucide="heart" class="w-5 h-5 mb-0.5"></i>
+          <span id="fav-badge-mobile" class="hidden absolute -top-1 -right-2.5 px-1.5 py-0.2 text-[9px] font-bold bg-botanical-turmeric text-white rounded-full">0</span>
+        </div>
+        <span class="text-[11px] font-bold">Favorit</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
+
+  <!-- ==================== API KEY SETTINGS MODAL ==================== -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-emerald-900/10 animate-in fade-in zoom-in-95 duration-200">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-botanical-sageSoft text-botanical-primary flex items-center justify-center">
+            <i data-lucide="key-round" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-botanical-primary text-base leading-tight">Pengaturan AI Mandiri</h3>
+            <p class="text-[11px] text-botanical-muted">Siap hosting di Cloudflare, Netlify, atau GitHub Pages</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeSettingsModal()" class="p-2 rounded-xl hover:bg-gray-100 text-gray-500 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Info Box -->
+        <div class="p-3 rounded-xl bg-botanical-bg border border-emerald-900/10 text-xs text-gray-600 leading-relaxed">
+          Masukkan <strong>Gemini API Key</strong> gratis dari
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-botanical-primaryLight font-bold underline hover:text-botanical-primary">Google AI Studio</a>.
+          Key disimpan aman di <em>localStorage</em> browser Anda saja. Tanpa API Key, aplikasi tetap berjalan lancar menggunakan <strong>Mode Cerdas Lokal (14 Resep)</strong>.
+        </div>
+
+        <!-- API Key Input -->
+        <div>
+          <label for="input-api-key" class="block text-xs font-bold text-botanical-primary mb-1.5">Gemini API Key</label>
+          <div class="relative">
+            <input
+              id="input-api-key"
+              type="password"
+              placeholder="AIzaSy..."
+              autocomplete="off"
+              class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-botanical-primaryLight/30 focus:border-botanical-primaryLight"
+            />
+            <button
+              type="button"
+              onclick="toggleApiKeyVisibility()"
+              id="btn-toggle-key-vis"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-botanical-primary"
+              title="Tampilkan / Sembunyikan Key"
+            >
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Model Selection -->
+        <div>
+          <label for="select-ai-model" class="block text-xs font-bold text-botanical-primary mb-1.5">Model Gemini AI</label>
+          <select
+            id="select-ai-model"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm font-medium text-botanical-ink focus:outline-none focus:ring-2 focus:ring-botanical-primaryLight/30 focus:border-botanical-primaryLight"
+          >
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Direkomendasikan — Cepat &amp; Stabil)</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash (Alternatif Stabil)</option>
+            <option value="gemini-3-flash-preview">gemini-3-flash-preview (Generasi Terbaru)</option>
+          </select>
+        </div>
+
+        <!-- Test Connection Result -->
+        <div id="api-test-result" class="hidden p-3 rounded-xl text-xs font-semibold leading-relaxed"></div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-100">
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              onclick="testApiConnection()"
+              id="btn-test-api"
+              class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition-colors flex items-center gap-1.5"
+            >
+              <i data-lucide="wifi" class="w-3.5 h-3.5"></i> Tes Koneksi
+            </button>
+            <button
+              type="button"
+              onclick="clearApiSettings()"
+              class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition-colors"
+            >
+              Hapus Key
+            </button>
+          </div>
+          <button
+            type="button"
+            onclick="saveApiSettings()"
+            class="px-4 py-2 rounded-xl bg-botanical-primary hover:bg-botanical-primaryLight text-white text-xs font-bold transition-colors flex items-center gap-1.5 shadow-soft"
+          >
+            <i data-lucide="save" class="w-3.5 h-3.5"></i> Simpan
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. DATA: SYMPTOM CHIPS & CURATED HERBAL RECIPES (8 COMPLETE RECIPES)
+    // =========================================================================
+    const SYMPTOM_CHIPS = [
+      { label: "Maag & GERD", query: "Asam lambung naik, perut perih dan mual (Maag & GERD)" },
+      { label: "Batuk & Flu", query: "Batuk kering, tenggorokan gatal dan badan meriang" },
+      { label: "Kolesterol", query: "Kolesterol tinggi dan tengkuk terasa pegal" },
+      { label: "Asam Urat & Sendi", query: "Asam urat tinggi dan nyeri sendi kaki" },
+      { label: "Insomnia", query: "Susah tidur di malam hari dan pikiran sering cemas" },
+      { label: "Detoks & Imun", query: "Ingin detoks tubuh, badan mudah lelah dan tingkatkan imunitas" },
+      { label: "Nyeri Haid", query: "Nyeri haid, kram perut dan siklus kurang lancar" },
+      { label: "Darah Tinggi", query: "Tekanan darah tinggi dan kepala terasa berat" }
+    ];
+
+    const CURATED_RECIPES = [
+      {
+        id: "ultimate-rempah-jsr",
+        title: "Ramuan Ultimate Rempah (Jahe, Kunyit, Lengkuas, Sereh)",
+        reference: "Inspirasi JSR dr. Zaidul Akbar",
+        category: "Detoks & Imun",
+        prepTime: "15 Menit",
+        difficulty: "Mudah",
+        emoji: "🌿",
+        summary: "Minuman rimpang legendaris untuk detoksifikasi pencernaan, meningkatkan imunitas, meredakan peradangan, serta menyegarkan stamina tubuh secara menyeluruh.",
+        whyItWorks: "Kombinasi kurkumin dari kunyit, gingerol dari jahe, galangin dari lengkuas, dan sitronela dari sereh bekerja sinergis sebagai anti-inflamasi alami, antioksidan kuat, serta memperbaiki ekosistem bakteri baik di usus.",
+        ingredients: [
+          { name: "Jahe emprit / jahe merah segar", amount: "1 ruas jari (seukuran jempol)", note: "Cuci bersih, tidak perlu dikupas jika organik" },
+          { name: "Kunyit segar", amount: "1/2 ruas jari", note: "Pilih yang berwarna oranye pekat" },
+          { name: "Lengkuas muda", amount: "1/3 ruas jari", note: "Bagian yang tidak terlalu berserat" },
+          { name: "Batang sereh segar", amount: "1 batang", note: "Ambil bagian putih hingga pangkal hijau" },
+          { name: "Air mineral", amount: "300 ml", note: "Untuk diseduh/rebus hangat" },
+          { name: "Madu murni mentah (raw honey)", amount: "1 sdm", note: "Tambahkan saat air sudah hangat" },
+          { name: "Perasan jeruk nipis", amount: "1/2 buah", note: "Opsional, untuk vitamin C & kesegaran" }
+        ],
+        flowchartSteps: [
+          {
+            phase: 1,
+            phaseLabel: "Persiapan Bahan",
+            title: "Cuci & Sikat Rimpang",
+            shortDesc: "Bersihkan kulit rimpang dari tanah tanpa mengupas habis.",
+            detailDesc: "Cuci bersih jahe, kunyit, lengkuas, dan sereh di bawah air mengalir. Sikat lembut kulit rimpang karena di bawah kulit terdapat banyak enzim dan antioksidan penting.",
+            durationMinutes: 0,
+            tip: "Gunakan air mengalir dan sikat khusus sayur agar residu tanah hilang sempurna."
+          },
+          {
+            phase: 2,
+            phaseLabel: "Pemrosesan",
+            title: "Iris Tipis & Geprek",
+            shortDesc: "Iris tipis rimpang dan geprek batang sereh.",
+            detailDesc: "Iris tipis jahe, kunyit, dan lengkuas setebal 2–3 mm agar permukaan ekstraksi lebih luas. Geprek bagian putih batang sereh hingga memar dan aromanya keluar.",
+            durationMinutes: 0,
+            tip: "Semakin tipis irisan rimpang, semakin cepat zat aktif keluar saat diseduh."
+          },
+          {
+            phase: 3,
+            phaseLabel: "Ekstraksi",
+            title: "Seduh / Panaskan Api Kecil",
+            shortDesc: "Panaskan dengan air 300 ml selama 5 menit (jangan mendidih bergolak).",
+            detailDesc: "Masukkan semua bahan ke panci kaca/stainless dengan 300 ml air. Panaskan dengan api kecil hingga muncul gelembung halus di pinggir panci (suhu sekitar 80–85°C), lalu matikan api dan tutup panci selama 5 menit.",
+            durationMinutes: 5,
+            tip: "Hindari merebus hingga mendidih bergolak lama agar enzim alami dan minyak atsiri tidak rusak."
+          },
+          {
+            phase: 4,
+            phaseLabel: "Pendinginan & Madu",
+            title: "Saring & Tambah Madu",
+            shortDesc: "Tunggu hangat kuku (±45°C), lalu masukkan madu & jeruk nipis.",
+            detailDesc: "Saring air rempah ke dalam gelas. Diamkan 3–5 menit hingga suhu turun menjadi hangat kuku. Setelah itu baru tambahkan 1 sdm madu murni dan perasan jeruk nipis, aduk perlahan.",
+            durationMinutes: 3,
+            tip: "Madu yang dicampur ke air mendidih dapat merusak enzim diastase di dalamnya."
+          },
+          {
+            phase: 5,
+            phaseLabel: "Siap Dikonsumsi",
+            title: "Minum Hangat Perlahan",
+            shortDesc: "Nikmati selagi hangat sebelum sarapan.",
+            detailDesc: "Minum perlahan sambil duduk dalam kondisi perut kosong di pagi hari agar penyerapan nutrisi rimpang dan madu berlangsung optimal.",
+            durationMinutes: 0,
+            tip: "Dapat dikonsumsi rutin 1x sehari di pagi hari atau saat tubuh terasa kurang fit."
+          }
+        ],
+        consumptionRules: "Diminum 1 kali sehari pada pagi hari sebelum sarapan (perut kosong) atau malam hari sebelum tidur. Konsumsi selagi hangat.",
+        safetyNotes: "Bagi penderita maag akut, kurangi atau hilangkan perasan jeruk nipis dan minumlah 30 menit setelah makan ringan. Ibu hamil disarankan berkonsultasi terlebih dahulu jika ingin mengonsumsi kunyit/sereh secara rutin."
+      },
+      {
+        id: "air-tajin-madu",
+        title: "Air Tajin & Madu Murni",
+        reference: "Inspirasi JSR dr. Zaidul Akbar",
+        category: "Maag & GERD",
+        prepTime: "20 Menit",
+        difficulty: "Mudah",
+        emoji: "🍚",
+        summary: "Ramuan lembut alami untuk melapisi dinding lambung, meredakan perih akibat asam lambung naik (GERD), serta membantu pemulihan mukosa lambung.",
+        whyItWorks: "Air tajin (pati beras alami) mengandung polisakarida lembut yang membentuk lapisan pelindung (demulcent) pada dinding lambung yang teriritasi, sementara madu murni membantu menenangkan peradangan dan menyeimbangkan bakteri saluran cerna.",
+        ingredients: [
+          { name: "Beras organik (putih/cokelat/merah)", amount: "3 sdm", note: "Utamakan beras non-pemutih & bebas pestisida" },
+          { name: "Air mineral", amount: "500 ml", note: "Untuk memasak pati beras" },
+          { name: "Madu murni", amount: "1 sdm", note: "Opsional, pastikan madu asli" },
+          { name: "Garam mineral non-rafinasi (Himalaya/laut)", amount: "Sejumput kecil", note: "Membantu keseimbangan elektrolit" }
+        ],
+        flowchartSteps: [
+          {
+            phase: 1,
+            phaseLabel: "Persiapan Bahan",
+            title: "Bilas Beras Sekali",
+            shortDesc: "Cuci beras perlahan 1 kali saja agar sarinya tidak hilang.",
+            detailDesc: "Bilas 3 sendok makan beras organik secara lembut cukup 1 kali dengan air bersih untuk menghilangkan debu tanpa membuang lapisan pati dan vitamin B alaminya.",
+            durationMinutes: 0,
+            tip: "Gunakan beras organik agar bebas residu bahan kimia dan pemutih."
+          },
+          {
+            phase: 2,
+            phaseLabel: "Pemrosesan",
+            title: "Rendam Singkat",
+            shortDesc: "Rendam beras dengan 500 ml air selama 5 menit.",
+            detailDesc: "Masukkan beras ke dalam panci stainless atau tanah liat bersama 500 ml air mineral. Diamkan 5 menit agar bulir beras mulai melunak.",
+            durationMinutes: 5,
+            tip: "Panci kaca atau tanah liat menjaga rasa air tajin tetap bersih dan alami."
+          },
+          {
+            phase: 3,
+            phaseLabel: "Ekstraksi",
+            title: "Masak Api Kecil",
+            shortDesc: "Masak perlahan 10 menit sambil sesekali diaduk hingga air keruh kental.",
+            detailDesc: "Nyalakan api kecil dan masak beras selama 10 menit sambil diaduk perlahan agar bagian bawah tidak gosong. Saat air berubah menjadi putih keruh agak kental, matikan api.",
+            durationMinutes: 10,
+            tip: "Jangan biarkan air sampai habis; kita mengambil sari air kentalnya (tajin)."
+          },
+          {
+            phase: 4,
+            phaseLabel: "Pendinginan & Madu",
+            title: "Saring & Tambah Madu",
+            shortDesc: "Pisahkan air tajin, tunggu hangat, lalu beri sejumput garam & madu.",
+            detailDesc: "Saring air tajin ke dalam gelas (±200–250 ml). Biarkan hingga hangat suam-suam kuku, kemudian tambahkan sejumput kecil garam mineral dan 1 sdm madu murni.",
+            durationMinutes: 3,
+            tip: "Aduk perlahan hingga madu larut merata sebelum diminum."
+          },
+          {
+            phase: 5,
+            phaseLabel: "Siap Dikonsumsi",
+            title: "Minum Sebelum Makan",
+            shortDesc: "Konsumsi hangat 30 menit sebelum makan.",
+            detailDesc: "Minum air tajin secara perlahan saat hangat. Rasakan efek menenangkan di kerongkongan dan ulu hati.",
+            durationMinutes: 0,
+            tip: "Sangat baik dikonsumsi pagi hari dan sore hari saat lambung mulai sensitif."
+          }
+        ],
+        consumptionRules: "Diminum 2 kali sehari (pagi sebelum sarapan dan sore/malam sebelum makan malam) selama lambung masih terasa perih.",
+        safetyNotes: "Aman untuk sebagian besar orang. Bagi penderita diabetes, konsultasikan takaran madu dan gunakan beras merah atau cokelat dengan indeks glikemik lebih rendah."
+      },
+      {
+        id: "wedang-rempah-batuk",
+        title: "Wedang Jahe, Kapulaga, Kayu Manis & Cengkeh",
+        reference: "Herbal Tradisional Nusantara",
+        category: "Batuk & Flu",
+        prepTime: "15 Menit",
+        difficulty: "Mudah",
+        emoji: "🫖",
+        summary: "Racikan penghangat saluran pernapasan untuk meredakan batuk kering/berdahak, tenggorokan gatal, hidung tersumbat, dan meriang.",
+        whyItWorks: "Jahe membantu melebarkan saluran napas dan mengencerkan lendir, cengkeh mengandung eugenol sebagai antiseptik alami tenggorokan, sedangkan kapulaga dan kayu manis memberi efek ekspektoran serta menghangatkan tubuh.",
+        ingredients: [
+          { name: "Jahe merah / jahe emprit", amount: "2 ruas jari", note: "Bakar sebentar lalu geprek untuk aroma kuat" },
+          { name: "Kapulaga", amount: "3 butir", note: "Memarkan sedikit agar bijinya terbuka" },
+          { name: "Kayu manis batang (Ceylon/Cassiavera)", amount: "1 batang (5 cm)", note: "Cuci bersih" },
+          { name: "Cengkeh kering", amount: "3–4 butir", note: "Jangan berlebihan agar tidak terlalu tajam" },
+          { name: "Air mineral", amount: "350 ml", note: "Untuk ekstraksi rempah" },
+          { name: "Madu murni", amount: "1 sdm", note: "Penyejuk tenggorokan alami" }
+        ],
+        flowchartSteps: [
+          {
+            phase: 1,
+            phaseLabel: "Persiapan Bahan",
+            title: "Cuci & Bakar Ringan Jahe",
+            shortDesc: "Cuci rempah, opsional bakar jahe 30 detik agar lebih harum.",
+            detailDesc: "Cuci bersih jahe, kayu manis, kapulaga, dan cengkeh. Anda dapat membakar jahe sebentar di atas api kecil selama 30 detik untuk mengeluarkan aroma khas wedang.",
+            durationMinutes: 0,
+            tip: "Membakar jahe sebentar membuat rasa pedasnya lebih lembut dan hangat di tenggorokan."
+          },
+          {
+            phase: 2,
+            phaseLabel: "Pemrosesan",
+            title: "Geprek Jahe & Kapulaga",
+            shortDesc: "Memarkan jahe dan pecahkan kulit kapulaga.",
+            detailDesc: "Geprek jahe hingga memar dan keluar sarinya. Tekan butiran kapulaga dengan sisi pisau agar kulitnya sedikit terbuka sehingga minyak atsirinya mudah larut.",
+            durationMinutes: 0,
+            tip: "Jangan menghancurkan cengkeh agar air seduhan tidak terasa pahit."
+          },
+          {
+            phase: 3,
+            phaseLabel: "Ekstraksi",
+            title: "Rebus Api Kecil 7 Menit",
+            shortDesc: "Rebus semua rempah dengan api kecil agar sari keluar maksimal.",
+            detailDesc: "Masukkan semua rempah ke dalam 350 ml air. Panaskan dengan api kecil selama 7 menit hingga air berubah warna menjadi cokelat keemasan dan aromanya harum semerbak.",
+            durationMinutes: 7,
+            tip: "Tutup panci saat merebus agar uap minyak atsiri kapulaga dan cengkeh tidak menguap habis."
+          },
+          {
+            phase: 4,
+            phaseLabel: "Pendinginan & Madu",
+            title: "Saring & Beri Madu",
+            shortDesc: "Saring ke gelas, tunggu hangat, lalu tambahkan madu.",
+            detailDesc: "Tuang wedang melalui saringan ke dalam cangkir. Tunggu 3 menit hingga suhu cukup nyaman diminum, lalu campurkan 1 sdm madu murni.",
+            durationMinutes: 3,
+            tip: "Hirup uap hangat wedang sebelum diminum untuk membantu melegakan hidung tersumbat."
+          },
+          {
+            phase: 5,
+            phaseLabel: "Siap Dikonsumsi",
+            title: "Teguk Hangat Perlahan",
+            shortDesc: "Minum selagi hangat untuk melegakan tenggorokan.",
+            detailDesc: "Minum perlahan agar kehangatan rempah dan kelembutan madu melapisi tenggorokan yang gatal.",
+            durationMinutes: 0,
+            tip: "Sangat nikmat diminum sore atau malam hari saat cuaca dingin."
+          }
+        ],
+        consumptionRules: "Diminum 1–2 kali sehari selagi hangat saat gejala batuk, flu, atau tenggorokan gatal muncul.",
+        safetyNotes: "Hati-hati bagi penderita gangguan pembekuan darah atau yang sedang mengonsumsi obat pengencer darah karena jahe dan cengkeh dalam dosis tinggi memiliki efek pengencer darah ringan."
+      },
+      {
+        id: "nabeez-kurma-chia",
+        title: "Infused Water Nabeez (Kurma) & Chia Seed",
+        reference: "Inspirasi JSR & Thibbun Nabawi",
+        category: "Detoks & Imun",
+        prepTime: "10 Menit (+Rendam)",
+        difficulty: "Sangat Mudah",
+        emoji: "🌴",
+        summary: "Minuman alkali alami kaya serat, mineral, dan energi bersih untuk melancarkan pencernaan, mengatasi sembelit, serta meningkatkan stamina.",
+        whyItWorks: "Air rendaman kurma (Nabeez) membantu menetralkan keasaman lambung dan menyediakan glukosa alami lepas lambat, sementara chia seed kaya omega-3 dan serat larut yang bertindak sebagai prebiotik usus.",
+        ingredients: [
+          { name: "Kurma Ajwa / Sukkari / Medjool", amount: "3 atau 5 butir (ganjil)", note: "Buang bijinya dan suwir kecil" },
+          { name: "Chia seed organik", amount: "1 sdt", note: "Kaya serat & omega-3" },
+          { name: "Air mineral suhu ruang", amount: "400 ml", note: "Bukan air panas" }
+        ],
+        flowchartSteps: [
+          {
+            phase: 1,
+            phaseLabel: "Persiapan Bahan",
+            title: "Bilas & Pisahkan Biji Kurma",
+            shortDesc: "Cuci kurma sebentar lalu buang bijinya.",
+            detailDesc: "Bilas 3–5 butir kurma dengan air matang untuk membersihkan debu. Belah kurma, buang bijinya, dan sobek daging kurma menjadi 2–3 bagian.",
+            durationMinutes: 0,
+            tip: "Membuang biji dan menyuwir daging kurma membantu sari manis keluar lebih optimal."
+          },
+          {
+            phase: 2,
+            phaseLabel: "Pemrosesan",
+            title: "Masukkan ke Botol Kaca",
+            shortDesc: "Masukkan kurma ke botol kaca bertutup rapat bersama 400 ml air.",
+            detailDesc: "Masukkan potongan kurma ke dalam botol kaca atau tumbler bersih, lalu tuang 400 ml air mineral suhu ruang dan tutup rapat.",
+            durationMinutes: 0,
+            tip: "Gunakan wadah kaca agar rasa air tetap murni."
+          },
+          {
+            phase: 3,
+            phaseLabel: "Ekstraksi",
+            title: "Infusi Dingin 6–8 Jam",
+            shortDesc: "Rendam semalaman di kulkas (minimal 6 jam, maksimal 12 jam).",
+            detailDesc: "Simpan botol di dalam kulkas selama 6–8 jam (misalnya dari malam hingga pagi hari) agar terjadi proses infusi alami tanpa fermentasi berlebih.",
+            durationMinutes: 0,
+            tip: "Jangan merendam lebih dari 24 jam di suhu ruang agar tidak terfermentasi menjadi asam."
+          },
+          {
+            phase: 4,
+            phaseLabel: "Pendinginan & Madu",
+            title: "Tambah Chia Seed",
+            shortDesc: "Tambahkan 1 sdt chia seed dan diamkan 10 menit hingga mengembang.",
+            detailDesc: "Saat pagi hari akan diminum, masukkan 1 sdt chia seed, aduk rata, dan tunggu 10 menit hingga terbentuk lapisan gel alami di sekitar biji chia.",
+            durationMinutes: 10,
+            tip: "Pastikan chia seed sudah mengembang sempurna sebelum diminum."
+          },
+          {
+            phase: 5,
+            phaseLabel: "Siap Dikonsumsi",
+            title: "Minum & Makan Kurmanya",
+            shortDesc: "Minum airnya dan kunyah potongan kurma yang lembut.",
+            detailDesc: "Konsumsi air nabeez bersama chia seed, lalu makan daging kurmanya sebagai sumber serat dan energi pagi.",
+            durationMinutes: 0,
+            tip: "Sangat cocok diminum saat sahur atau sebelum memulai aktivitas pagi."
+          }
+        ],
+        consumptionRules: "Diminum 1 kali sehari di pagi hari saat perut kosong atau menjelang aktivitas padat.",
+        safetyNotes: "Penderita diabetes sebaiknya membatasi jumlah kurma (cukup 1–3 butir jenis rendah glikemik seperti Ajwa) dan memantau kadar gula darah."
+      },
+      {
+        id: "bawang-putih-jahe-lemon",
+        title: "Ramuan Bawang Putih Tunggal, Jahe & Lemon",
+        reference: "Herbal Populer & Terpercaya",
+        category: "Kolesterol",
+        prepTime: "15 Menit",
+        difficulty: "Sedang",
+        emoji: "🧄",
+        summary: "Formula alami untuk membantu menurunkan kadar kolesterol jahat (LDL), melancarkan peredaran darah, dan meredakan rasa berat di tengkuk.",
+        whyItWorks: "Allicin pada bawang putih tunggal terbukti secara ilmiah membantu menghambat sintesis kolesterol berlebih di hati dan menjaga elastisitas pembuluh darah, diperkuat oleh gingerol jahe dan bioflavonoid lemon.",
+        ingredients: [
+          { name: "Bawang putih tunggal (lanang)", amount: "2 siung", note: "Kupas dan geprek" },
+          { name: "Jahe segar", amount: "1 ruas jari", note: "Iris tipis" },
+          { name: "Air perasan lemon segar", amount: "1 sdm", note: "Tambahkan saat hangat" },
+          { name: "Madu murni", amount: "1 sdm", note: "Penyeimbang rasa & antioksidan" },
+          { name: "Air mineral", amount: "250 ml", note: "Untuk menyeduh" }
+        ],
+        flowchartSteps: [
+          {
+            phase: 1,
+            phaseLabel: "Persiapan Bahan",
+            title: "Kupas & Cuci Bahan",
+            shortDesc: "Kupas bawang putih tunggal dan cuci bersih jahe.",
+            detailDesc: "Kupas kulit 2 siung bawang putih tunggal. Cuci bersih jahe segar dan potong lemon untuk diambil perasannya nanti.",
+            durationMinutes: 0,
+            tip: "Bawang putih tunggal memiliki konsentrasi allicin lebih tinggi dibanding bawang putih biasa."
+          },
+          {
+            phase: 2,
+            phaseLabel: "Pemrosesan",
+            title: "Geprek & Diamkan 5 Menit",
+            shortDesc: "Geprek bawang putih dan diamkan di udara terbuka 5 menit.",
+            detailDesc: "Geprek atau cincang kasar bawang putih tunggal, lalu diamkan selama 5 menit sebelum terkena panas. Proses ini mengaktifkan enzim alliinase untuk membentuk zat aktif allicin.",
+            durationMinutes: 5,
+            tip: "Langkah mendiamkan 5 menit ini adalah kunci utama manfaat bawang putih!"
+          },
+          {
+            phase: 3,
+            phaseLabel: "Ekstraksi",
+            title: "Seduh Air Panas 5 Menit",
+            shortDesc: "Seduh irisan jahe dan bawang putih dengan air panas (±85°C).",
+            detailDesc: "Masukkan irisan jahe dan bawang putih yang sudah didiamkan ke dalam gelas. Tuang 250 ml air panas (tidak mendidih bergolak), tutup gelas, dan biarkan terekstrak selama 5 menit.",
+            durationMinutes: 5,
+            tip: "Menyeduh tanpa merebus lama menjaga allicin tetap aktif."
+          },
+          {
+            phase: 4,
+            phaseLabel: "Pendinginan & Madu",
+            title: "Saring, Tambah Lemon & Madu",
+            shortDesc: "Saring airnya, tunggu hangat, lalu tambahkan lemon dan madu.",
+            detailDesc: "Saring ramuan ke gelas bersih. Saat suhu sudah hangat nyaman diminum, tambahkan 1 sdm perasan lemon dan 1 sdm madu murni, aduk rata.",
+            durationMinutes: 2,
+            tip: "Lemon dan madu membantu menyamarkan aroma tajam bawang putih."
+          },
+          {
+            phase: 5,
+            phaseLabel: "Siap Dikonsumsi",
+            title: "Minum Setelah Makan",
+            shortDesc: "Konsumsi hangat 30 menit setelah makan.",
+            detailDesc: "Minum perlahan setelah makan agar aman bagi lambung yang sensitif terhadap bawang putih dan lemon.",
+            durationMinutes: 0,
+            tip: "Imbangi dengan mengurangi gorengan dan memperbanyak serat sayur."
+          }
+        ],
+        consumptionRules: "Diminum 1 kali sehari pada pagi atau malam hari, 30 menit setelah makan.",
+        safetyNotes: "Tidak dianjurkan bagi penderita maag berat, tukak lambung, atau pasien yang mengonsumsi obat pengencer darah (warfarin/aspirin) dan akan menjalani operasi dalam waktu dekat."
+      },
+      {
+        id: "daun-salam-sereh-asam-urat",
+        title: "Rebusan Daun Salam, Sereh & Jahe Merah",
+        reference: "Jamu Tradisional Nusantara",
+        category: "Asam Urat & Sendi",
+        prepTime: "20 Menit",
+        difficulty: "Mudah",
+        emoji: "🍃",
+        summary: "Ramuan herbal populer untuk membantu meluruhkan penumpukan kristal asam urat melalui urin serta meredakan nyeri dan bengkak pada sendi.",
+        whyItWorks: "Daun salam kaya akan flavonoid dan tanin yang membantu menghambat enzim xanthine oxidase (pembentuk asam urat) dan bersifat diuretik alami, sementara sereh dan jahe merah meredakan inflamasi sendi.",
+        ingredients: [
+          { name: "Daun salam segar / kering bersih", amount: "7 lembar", note: "Cuci bersih di air mengalir" },
+          { name: "Batang sereh segar", amount: "2 batang", note: "Geprek bagian putihnya" },
+          { name: "Jahe merah segar", amount: "1 ruas jari", note: "Iris tipis" },
+          { name: "Air mineral", amount: "500 ml", note: "Akan disusutkan menjadi ±300 ml" }
+        ],
+        flowchartSteps: [
+          {
+            phase: 1,
+            phaseLabel: "Persiapan Bahan",
+            title: "Cuci Bersih Daun Salam",
+            shortDesc: "Bilas 7 lembar daun salam, sereh, dan jahe merah.",
+            detailDesc: "Pastikan setiap lembar daun salam dicuci bersih dari debu. Cuci pula batang sereh dan jahe merah.",
+            durationMinutes: 0,
+            tip: "Daun salam yang agak tua (hijau pekat) memiliki kandungan flavonoid lebih tinggi."
+          },
+          {
+            phase: 2,
+            phaseLabel: "Pemrosesan",
+            title: "Robek Daun & Geprek Sereh",
+            shortDesc: "Robek kasar daun salam, geprek sereh, dan iris tipis jahe.",
+            detailDesc: "Robek daun salam menjadi dua bagian agar sarinya cepat keluar. Geprek 2 batang sereh dan iris tipis jahe merah.",
+            durationMinutes: 0,
+            tip: "Gunakan panci stainless steel atau kaca, hindari panci aluminium."
+          },
+          {
+            phase: 3,
+            phaseLabel: "Ekstraksi",
+            title: "Rebus Api Kecil 10 Menit",
+            shortDesc: "Rebus dengan 500 ml air hingga menyusut menjadi ±300 ml.",
+            detailDesc: "Masukkan semua bahan ke dalam 500 ml air. Masak dengan api kecil selama 10 menit hingga air berwarna kecokelatan jernih dan aromanya harum.",
+            durationMinutes: 10,
+            tip: "Api kecil menghasilkan ekstraksi yang lembut dan tidak terlalu sepat."
+          },
+          {
+            phase: 4,
+            phaseLabel: "Pendinginan & Madu",
+            title: "Saring & Hangatkan",
+            shortDesc: "Saring ke dalam gelas dan biarkan hingga hangat.",
+            detailDesc: "Saring air rebusan ke dalam gelas. Ramuan ini paling baik diminum tawar tanpa gula, atau boleh ditambah 1 sdt madu murni saat sudah hangat.",
+            durationMinutes: 3,
+            tip: "Hindari menambahkan gula pasir karena fruktosa berlebih dapat memicu kenaikan asam urat."
+          },
+          {
+            phase: 5,
+            phaseLabel: "Siap Dikonsumsi",
+            title: "Minum Rutin & Perbanyak Air Putih",
+            shortDesc: "Minum selagi hangat dan imbangi dengan air putih cukup.",
+            detailDesc: "Konsumsi selagi hangat. Karena daun salam bersifat diuretik (melancarkan buang air kecil), pastikan Anda minum air putih yang cukup sepanjang hari.",
+            durationMinutes: 0,
+            tip: "Kurangi konsumsi jeroan, emping melinjo, dan seafood tinggi purin."
+          }
+        ],
+        consumptionRules: "Diminum 1–2 kali sehari (pagi dan sore) setelah makan, selama 5–7 hari lalu beri jeda 2 hari.",
+        safetyNotes: "Daun salam dapat menurunkan kadar gula darah dan tekanan darah. Penderita hipotensi (darah rendah) atau yang mengonsumsi obat diabetes/asam urat resep dokter harap memantau kondisi tubuh."
+      },
+      {
+        id: "pandan-jahe-insomnia",
+        title: "Seduhan Pandan, Jahe & Madu Relaksasi",
+        reference: "Inspirasi JSR dr. Zaidul Akbar",
+        category: "Insomnia",
+        prepTime: "12 Menit",
+        difficulty: "Sangat Mudah",
+        emoji: "🌙",
+        summary: "Minuman aromatik penenang saraf untuk membantu mengatasi susah tidur (insomnia), meredakan ketegangan otot, dan meningkatkan kualitas tidur malam.",
+        whyItWorks: "Aroma alami 2-acetyl-1-pyrroline dan senyawa alkaloid pada daun pandan memberi efek relaksasi pada sistem saraf pusat, dipadukan kehangatan jahe yang melancarkan sirkulasi serta madu yang mendukung produksi melatonin.",
+        ingredients: [
+          { name: "Daun pandan wangi segar", amount: "2 lembar", note: "Cuci bersih, ikat simpul atau potong 3 cm" },
+          { name: "Jahe segar", amount: "1/2 ruas jari", note: "Geprek ringan (jangan terlalu pedas)" },
+          { name: "Air mineral", amount: "250 ml", note: "Untuk menyeduh" },
+          { name: "Madu murni", amount: "1 sdm", note: "Membantu pelepasan melatonin alami" }
+        ],
+        flowchartSteps: [
+          {
+            phase: 1,
+            phaseLabel: "Persiapan Bahan",
+            title: "Cuci Daun Pandan & Jahe",
+            shortDesc: "Bersihkan daun pandan segar dan setengah ruas jahe.",
+            detailDesc: "Cuci bersih 2 lembar daun pandan wangi hingga bebas debu. Cuci juga setengah ruas jahe segar.",
+            durationMinutes: 0,
+            tip: "Pilih daun pandan yang hijau segar dan harum."
+          },
+          {
+            phase: 2,
+            phaseLabel: "Pemrosesan",
+            title: "Potong Pandan & Iris Jahe",
+            shortDesc: "Potong pandan ukuran 3 cm agar aroma keluar optimal.",
+            detailDesc: "Potong-potong daun pandan sepanjang 3 cm dan remas sedikit dengan tangan bersih. Iris tipis jahe.",
+            durationMinutes: 0,
+            tip: "Meremas sedikit daun pandan membantu melepaskan aroma wangi alaminya."
+          },
+          {
+            phase: 3,
+            phaseLabel: "Ekstraksi",
+            title: "Seduh & Tutup 5 Menit",
+            shortDesc: "Tuang air panas 250 ml lalu tutup cangkir selama 5 menit.",
+            detailDesc: "Masukkan potongan pandan dan irisan jahe ke dalam cangkir. Tuang 250 ml air panas (±85°C), lalu tutup cangkir selama 5 menit agar aromanya terperangkap di dalam seduhan.",
+            durationMinutes: 5,
+            tip: "Menutup cangkir menjaga uap aromaterapi pandan tetap pekat."
+          },
+          {
+            phase: 4,
+            phaseLabel: "Pendinginan & Madu",
+            title: "Saring & Tambah Madu",
+            shortDesc: "Saring daun pandan, tunggu hangat, lalu tambahkan madu.",
+            detailDesc: "Angkat daun pandan dan jahe. Saat suhu air sudah hangat kuku, masukkan 1 sdm madu murni dan aduk perlahan.",
+            durationMinutes: 2,
+            tip: "Madu sebelum tidur membantu menjaga kestabilan glikogen hati sepanjang malam."
+          },
+          {
+            phase: 5,
+            phaseLabel: "Siap Dikonsumsi",
+            title: "Nikmati 30 Menit Sebelum Tidur",
+            shortDesc: "Minum santai sambil menjauhkan layar gadget.",
+            detailDesc: "Hirup aroma wangi pandan dalam-dalam, lalu teguk perlahan dalam suasana ruangan yang redup dan tenang.",
+            durationMinutes: 0,
+            tip: "Hindari kafein setelah jam 2 siang agar efek relaksasi maksimal."
+          }
+        ],
+        consumptionRules: "Diminum 1 kali sehari pada malam hari, 30–45 menit sebelum waktu tidur.",
+        safetyNotes: "Sangat aman dikonsumsi sehari-hari. Hindari penggunaan madu berlebihan jika memiliki diabetes."
+      },
+      {
+        id: "kunyit-asam-nyeri-haid",
+        title: "Kunyit Asam, Kayu Manis & Asam Jawa",
+        reference: "Jamu Tradisional Nusantara",
+        category: "Nyeri Haid",
+        prepTime: "20 Menit",
+        difficulty: "Mudah",
+        emoji: "🌼",
+        summary: "Jamu klasik Nusantara yang efektif meredakan kram perut saat haid, melancarkan siklus menstruasi, dan membantu keseimbangan hormon wanita.",
+        whyItWorks: "Kurkumin dalam kunyit menghambat produksi prostaglandin pemicu kontraksi nyeri rahim, kayu manis membantu mengurangi kram dan menjaga aliran darah, sementara asam jawa menyegarkan serta kaya mineral.",
+        ingredients: [
+          { name: "Kunyit segar", amount: "2 ruas jari", note: "Kupas tipis lalu parut atau iris sangat tipis" },
+          { name: "Asam jawa tanpa biji", amount: "1 sdm", note: "Pilih asam jawa alami tanpa pengawet" },
+          { name: "Kayu manis batang", amount: "1 batang (4 cm)", note: "Membantu meredakan kram otot rahim" },
+          { name: "Gula aren asli / madu", amount: "1 sdm", note: "Pemanis alami kaya mineral" },
+          { name: "Air mineral", amount: "400 ml", note: "Untuk ekstraksi" }
+        ],
+        flowchartSteps: [
+          {
+            phase: 1,
+            phaseLabel: "Persiapan Bahan",
+            title: "Bersihkan Kunyit & Rempah",
+            shortDesc: "Cuci bersih kunyit dan kayu manis.",
+            detailDesc: "Cuci bersih kunyit segar dan kayu manis batang di bawah air mengalir. Siapkan 1 sdm daging asam jawa.",
+            durationMinutes: 0,
+            tip: "Gunakan kunyit biang/induk agar warna lebih pekat dan khasiat anti-nyerinya lebih kuat."
+          },
+          {
+            phase: 2,
+            phaseLabel: "Pemrosesan",
+            title: "Iris Tipis / Parut Kunyit",
+            shortDesc: "Parut atau iris sangat tipis kunyit agar kurkumin mudah keluar.",
+            detailDesc: "Parut kunyit atau iris setipis mungkin. Semakin halus kunyit, semakin optimal sari kuningnya terekstrak ke dalam air.",
+            durationMinutes: 0,
+            tip: "Oleskan sedikit minyak kelapa di jari sebelum memarut kunyit agar warna kuning mudah dicuci."
+          },
+          {
+            phase: 3,
+            phaseLabel: "Ekstraksi",
+            title: "Rebus Api Kecil 8 Menit",
+            shortDesc: "Masak kunyit, asam jawa, dan kayu manis selama 8 menit.",
+            detailDesc: "Masukkan kunyit, asam jawa, dan kayu manis ke dalam 400 ml air. Rebus dengan api kecil selama 8 menit sambil sesekali diaduk agar asam jawa larut sempurna.",
+            durationMinutes: 8,
+            tip: "Boleh tambahkan sejumput kecil lada hitam agar penyerapan kurkumin meningkat signifikan."
+          },
+          {
+            phase: 4,
+            phaseLabel: "Pendinginan & Madu",
+            title: "Saring & Tambah Pemanis Alami",
+            shortDesc: "Saring ampasnya, lalu tambahkan gula aren atau madu saat hangat.",
+            detailDesc: "Saring jamu kunyit asam ke dalam gelas. Jika memakai gula aren, larutkan saat masih panas; jika memakai madu, tunggu hingga hangat kuku terlebih dahulu.",
+            durationMinutes: 3,
+            tip: "Rasa asam-manis-hangat dari jamu ini sangat menyegarkan tubuh."
+          },
+          {
+            phase: 5,
+            phaseLabel: "Siap Dikonsumsi",
+            title: "Minum Hangat Saat Haid",
+            shortDesc: "Konsumsi hangat untuk membantu relaksasi otot perut.",
+            detailDesc: "Minum selagi hangat secara perlahan. Dapat juga dikombinasikan dengan kompres hangat di perut bagian bawah.",
+            durationMinutes: 0,
+            tip: "Dapat mulai diminum 2 hari sebelum jadwal haid untuk mencegah kram berat."
+          }
+        ],
+        consumptionRules: "Diminum 1 kali sehari saat menjelang haid dan selama hari 1–3 menstruasi.",
+        safetyNotes: "Tidak dianjurkan untuk ibu hamil (terutama trimester awal) karena kunyit dan asam jawa dalam dosis tinggi dapat merangsang kontraksi rahim."
+      },
+      {
+        id: "seledri-mentimun-darah-tinggi",
+        title: "Infusi Daun Seledri, Mentimun & Sereh",
+        reference: "Herbal Nusantara & Wellness",
+        category: "Darah Tinggi",
+        prepTime: "15 Menit",
+        difficulty: "Mudah",
+        emoji: "🥒",
+        summary: "Ramuan segar alami untuk membantu menstabilkan tekanan darah tinggi (hipertensi), meredakan kepala berat, serta menjaga elastisitas pembuluh darah.",
+        whyItWorks: "Seledri mengandung senyawa 3-n-butylphthalide (3nB) yang membantu melemaskan otot polos dinding pembuluh darah, sedangkan kalium dari mentimun membantu menyeimbangkan kadar natrium dalam tubuh.",
+        ingredients: [
+          { name: "Daun & batang seledri segar", amount: "3 tangkai", note: "Cuci bersih dengan air mengalir" },
+          { name: "Mentimun segar", amount: "1/2 buah", note: "Iris tipis beserta kulitnya (cuci bersih)" },
+          { name: "Batang sereh", amount: "1 batang", note: "Geprek bagian putihnya" },
+          { name: "Air mineral", amount: "350 ml", note: "Untuk rebusan ringan" }
+        ],
+        flowchartSteps: [
+          {
+            phase: 1,
+            phaseLabel: "Persiapan Bahan",
+            title: "Cuci Bersih Seledri & Timun",
+            shortDesc: "Bilas semua bahan segar dengan air mengalir.",
+            detailDesc: "Cuci bersih 3 tangkai seledri (daun dan batangnya), setengah buah mentimun, dan 1 batang sereh.",
+            durationMinutes: 0,
+            tip: "Rendam seledri sebentar dengan air garam lalu bilas agar benar-benar higienis."
+          },
+          {
+            phase: 2,
+            phaseLabel: "Pemrosesan",
+            title: "Potong Kasar & Geprek",
+            shortDesc: "Potong seledri, iris tipis mentimun, dan geprek sereh.",
+            detailDesc: "Potong kasar seledri menjadi beberapa bagian, iris tipis mentimun, dan geprek batang sereh.",
+            durationMinutes: 0,
+            tip: "Mentimun cukup dimasukkan saat akhir atau diseduh hangat agar tetap segar."
+          },
+          {
+            phase: 3,
+            phaseLabel: "Ekstraksi",
+            title: "Seduh / Rebus Ringan 5 Menit",
+            shortDesc: "Rebus sereh & seledri 5 menit dengan api kecil, lalu matikan api.",
+            detailDesc: "Rebus sereh dan seledri dengan 350 ml air menggunakan api kecil selama 5 menit. Matikan api, lalu masukkan irisan mentimun dan tutup panci selama 3 menit.",
+            durationMinutes: 5,
+            tip: "Tidak merebus mentimun terlalu lama menjaga kandungan kalium dan rasa segarnya."
+          },
+          {
+            phase: 4,
+            phaseLabel: "Pendinginan & Madu",
+            title: "Saring ke Gelas",
+            shortDesc: "Saring airnya dan biarkan hingga hangat atau suhu ruang.",
+            detailDesc: "Saring ramuan ke dalam gelas bersih. Nikmati tawar tanpa tambahan garam atau gula.",
+            durationMinutes: 2,
+            tip: "Boleh tambahkan sedikit perasan jeruk nipis jika suka aroma segar."
+          },
+          {
+            phase: 5,
+            phaseLabel: "Siap Dikonsumsi",
+            title: "Minum Pagi atau Sore",
+            shortDesc: "Konsumsi secara teratur disertai pola makan rendah garam.",
+            detailDesc: "Minum perlahan saat hangat atau suhu ruang. Pantau tekanan darah Anda secara berkala.",
+            durationMinutes: 0,
+            tip: "Tetap jalani pola hidup rendah natrium dan kelola stres dengan baik."
+          }
+        ],
+        consumptionRules: "Diminum 1 kali sehari pada pagi atau sore hari setelah makan.",
+        safetyNotes: "Jika Anda mengonsumsi obat antihipertensi dari dokter, jangan menghentikan obat dokter secara sepihak. Beri jeda minimal 2 jam antara obat dokter dan herbal, serta pantau tekanan darah agar tidak turun terlalu rendah."
+      },
+      {
+        id: "ketumbar-kayu-manis-diabetes",
+        title: "Air Rendaman Ketumbar & Kayu Manis",
+        reference: "Inspirasi JSR dr. Zaidul Akbar",
+        category: "Gula Darah",
+        prepTime: "12 Menit",
+        difficulty: "Sangat Mudah",
+        emoji: "🌾",
+        keywords: ["diabetes", "gula darah", "kencing manis", "kesemutan", "baal", "insulin", "ketumbar", "kayu manis"],
+        summary: "Seduhan rempah alami untuk membantu menstabilkan kadar gula darah, meningkatkan sensitivitas insulin, serta meredakan keluhan kesemutan di ujung jari.",
+        whyItWorks: "Biji ketumbar mengandung senyawa antioksidan yang mendukung metabolisme glukosa dan kesehatan pembuluh darah tepi, sementara kayu manis mengandung cinnamaldehyde yang membantu meningkatkan sensitivitas sel terhadap insulin.",
+        ingredients: [
+          { name: "Biji ketumbar organik (kecokelatan, non-pemutih)", amount: "1 sdm", note: "Cuci bersih di saringan halus" },
+          { name: "Kayu manis batang (Ceylon)", amount: "1 batang (4 cm)", note: "Cuci bersih" },
+          { name: "Air mineral panas (±85°C)", amount: "300 ml", note: "Untuk menyeduh" }
+        ],
+        flowchartSteps: [
+          {
+            phase: 1,
+            phaseLabel: "Persiapan Bahan",
+            title: "Pilih & Cuci Ketumbar Asli",
+            shortDesc: "Bilas 1 sdm ketumbar kecokelatan dan kayu manis.",
+            detailDesc: "Pilih biji ketumbar yang berwarna cokelat alami (bukan putih mengilap hasil pemutih). Bilas ketumbar dan kayu manis batang dengan air mengalir hingga bersih.",
+            durationMinutes: 0,
+            tip: "Ketumbar non-pemutih memiliki aroma lebih harum dan aman dikonsumsi rutin."
+          },
+          {
+            phase: 2,
+            phaseLabel: "Pemrosesan",
+            title: "Memarkan Ringan Ketumbar",
+            shortDesc: "Tumbuk kasar ketumbar agar sarinya mudah keluar.",
+            detailDesc: "Memarkan sedikit biji ketumbar menggunakan sendok atau ulekan agar kulit bijinya pecah, lalu masukkan bersama kayu manis ke dalam gelas tahan panas.",
+            durationMinutes: 0,
+            tip: "Tidak perlu sampai halus menjadi bubuk agar mudah disaring."
+          },
+          {
+            phase: 3,
+            phaseLabel: "Ekstraksi",
+            title: "Seduh & Tutup 10 Menit",
+            shortDesc: "Tuang 300 ml air panas lalu tutup gelas selama 10 menit.",
+            detailDesc: "Tuangkan 300 ml air panas (±85°C) ke dalam gelas berisi ketumbar dan kayu manis. Tutup rapat dan diamkan 10 menit hingga air berubah warna kecokelatan.",
+            durationMinutes: 10,
+            tip: "Menutup gelas menjaga minyak atsiri ketumbar tetap larut dalam air."
+          },
+          {
+            phase: 4,
+            phaseLabel: "Pendinginan & Madu",
+            title: "Saring & Nikmati Tawar",
+            shortDesc: "Saring ampasnya, biarkan hangat tanpa tambahan gula.",
+            detailDesc: "Saring air ketumbar kayu manis ke gelas bersih. Biarkan hingga suhu hangat nyaman diminum. Jangan tambahkan gula pasir atau pemanis berlebih.",
+            durationMinutes: 2,
+            tip: "Kayu manis sudah memberikan rasa manis alami yang lembut."
+          },
+          {
+            phase: 5,
+            phaseLabel: "Siap Dikonsumsi",
+            title: "Minum Pagi Hari",
+            shortDesc: "Konsumsi hangat sebelum sarapan atau 1 jam setelah makan.",
+            detailDesc: "Minum perlahan selagi hangat. Lanjutkan dengan pola makan rendah karbohidrat olahan dan rutin berjalan kaki.",
+            durationMinutes: 0,
+            tip: "Pantau kadar gula darah secara berkala untuk melihat respons tubuh."
+          }
+        ],
+        consumptionRules: "Diminum 1 kali sehari di pagi hari. Dapat dikonsumsi rutin 5 hari lalu jeda 2 hari.",
+        safetyNotes: "Jika sedang mengonsumsi obat penurun gula darah (insulin/metformin), pantau gula darah agar tidak terjadi hipoglikemia (gula darah terlalu rendah) dan beri jeda minimal 2 jam dari obat dokter."
+      },
+      {
+        id: "wedang-jahe-sereh-kembung",
+        title: "Wedang Jahe, Sereh & Kapulaga Anti-Kembung",
+        reference: "Herbal Tradisional Nusantara",
+        category: "Masuk Angin",
+        prepTime: "12 Menit",
+        difficulty: "Mudah",
+        emoji: "🌬️",
+        keywords: ["masuk angin", "kembung", "perut kembung", "begah", "mual", "angin", "meriang", "sendawa", "pegal"],
+        summary: "Minuman karminatif hangat untuk mengusir gas berlebih di lambung, meredakan perut kembung, mual, begah, dan gejala masuk angin.",
+        whyItWorks: "Jahe dan kapulaga memiliki sifat karminatif kuat yang membantu merelaksasi otot polos saluran cerna sehingga gas mudah keluar, sementara sereh meredakan mual dan menghangatkan tubuh.",
+        ingredients: [
+          { name: "Jahe emprit segar", amount: "2 ruas jari", note: "Geprek hingga memar" },
+          { name: "Batang sereh segar", amount: "2 batang", note: "Ambil bagian putih, geprek" },
+          { name: "Kapulaga", amount: "3 butir", note: "Pecahkan sedikit kulitnya" },
+          { name: "Gula aren asli / madu", amount: "1 sdm", note: "Opsional untuk penyeimbang rasa" },
+          { name: "Air mineral", amount: "350 ml", note: "Untuk direbus hangat" }
+        ],
+        flowchartSteps: [
+          {
+            phase: 1,
+            phaseLabel: "Persiapan Bahan",
+            title: "Cuci Bersih Rempah",
+            shortDesc: "Bilas jahe, sereh, dan kapulaga di air mengalir.",
+            detailDesc: "Cuci bersih 2 ruas jahe emprit, 2 batang sereh, dan 3 butir kapulaga hingga bebas dari sisa tanah.",
+            durationMinutes: 0,
+            tip: "Jahe emprit memberi rasa hangat yang pas di perut tanpa terlalu menyengat."
+          },
+          {
+            phase: 2,
+            phaseLabel: "Pemrosesan",
+            title: "Geprek Jahe & Sereh",
+            shortDesc: "Memarkan jahe, sereh, dan pecahkan kulit kapulaga.",
+            detailDesc: "Geprek jahe dan bagian putih sereh hingga memar. Tekan pelan butiran kapulaga agar bijinya sedikit terbuka.",
+            durationMinutes: 0,
+            tip: "Memar yang baik mempercepat keluarnya minyak atsiri penghangat."
+          },
+          {
+            phase: 3,
+            phaseLabel: "Ekstraksi",
+            title: "Rebus Api Kecil 6 Menit",
+            shortDesc: "Masak semua bahan dengan 350 ml air selama 6 menit.",
+            detailDesc: "Masukkan seluruh rempah ke panci bersama 350 ml air. Panaskan dengan api kecil selama 6 menit hingga harum dan air berwarna kuning keemasan.",
+            durationMinutes: 6,
+            tip: "Tutup panci selama perebusan agar aroma sereh dan kapulaga tetap pekat."
+          },
+          {
+            phase: 4,
+            phaseLabel: "Pendinginan & Madu",
+            title: "Saring & Tambah Madu",
+            shortDesc: "Saring ke cangkir, tunggu hangat, lalu tambahkan madu.",
+            detailDesc: "Saring air wedang ke dalam cangkir. Tunggu 2–3 menit hingga hangat, lalu tambahkan 1 sdm madu murni atau gula aren secukupnya.",
+            durationMinutes: 2,
+            tip: "Minum dalam kondisi hangat (bukan panas mendidih) agar nyaman di lambung."
+          },
+          {
+            phase: 5,
+            phaseLabel: "Siap Dikonsumsi",
+            title: "Teguk Perlahan Saat Hangat",
+            shortDesc: "Nikmati perlahan untuk melegakan perut kembung dan mual.",
+            detailDesc: "Minum perlahan sambil duduk rileks. Kehangatan rempah akan segera membantu meredakan rasa begah dan mual.",
+            durationMinutes: 0,
+            tip: "Hindari minuman dingin/es sementara waktu hingga perut kembali nyaman."
+          }
+        ],
+        consumptionRules: "Diminum 1–2 kali sehari saat perut terasa kembung, begah, mual, atau setelah kehujanan/begadang.",
+        safetyNotes: "Aman untuk kebanyakan orang. Bagi penderita GERD berat, kurangi takaran jahe menjadi 1 ruas saja."
+      },
+      {
+        id: "teh-bunga-telang-migrain",
+        title: "Teh Bunga Telang, Lemon & Madu Antioksidan",
+        reference: "Herbal Nusantara & Wellness",
+        category: "Sakit Kepala & Mata",
+        prepTime: "10 Menit",
+        difficulty: "Sangat Mudah",
+        emoji: "🦋",
+        keywords: ["mata lelah", "mata", "antioksidan", "migrain", "sakit kepala", "pusing", "stres", "fokus", "bunga telang"],
+        summary: "Seduhan biru-ungu kaya antosianin untuk meredakan mata lelah akibat layar gadget, membantu meredakan migrain/sakit kepala tegang, dan menyegarkan pikiran.",
+        whyItWorks: "Bunga telang (Clitoria ternatea) kaya akan proantosianidin dan antosianin yang melancarkan aliran darah mikro ke mata dan otak, membantu mengurangi stres oksidatif serta ketegangan saraf pemicu migrain.",
+        ingredients: [
+          { name: "Bunga telang kering / segar", amount: "7–10 kuntum", note: "Bilas cepat dengan air bersih" },
+          { name: "Air mineral panas (±85°C)", amount: "250 ml", note: "Untuk menyeduh" },
+          { name: "Perasan lemon segar", amount: "1 sdt", note: "Mengubah warna biru jadi ungu cantik" },
+          { name: "Madu murni", amount: "1 sdm", note: "Tambahkan saat hangat" }
+        ],
+        flowchartSteps: [
+          {
+            phase: 1,
+            phaseLabel: "Persiapan Bahan",
+            title: "Siapkan Kuntum Bunga Telang",
+            shortDesc: "Ambil 7–10 kuntum bunga telang dan bilas singkat.",
+            detailDesc: "Pilih 7–10 kuntum bunga telang kering atau segar yang bersih. Bilas cepat di saringan dengan air matang untuk menghilangkan debu.",
+            durationMinutes: 0,
+            tip: "Jangan merendam saat membilas agar warna biru alaminya tidak luntur."
+          },
+          {
+            phase: 2,
+            phaseLabel: "Pemrosesan",
+            title: "Masukkan ke Gelas Kaca",
+            shortDesc: "Taruh bunga telang di gelas kaca bening.",
+            detailDesc: "Masukkan bunga telang ke dalam gelas atau teko kaca bening agar Anda bisa menikmati proses perubahan warna alaminya.",
+            durationMinutes: 0,
+            tip: "Gelas kaca juga tidak menyerap aroma bunga telang."
+          },
+          {
+            phase: 3,
+            phaseLabel: "Ekstraksi",
+            title: "Seduh 5 Menit",
+            shortDesc: "Tuang 250 ml air panas (±85°C) dan tutup selama 5 menit.",
+            detailDesc: "Tuang 250 ml air panas, lalu tutup gelas selama 5 menit hingga air berubah menjadi biru pekat yang jernih.",
+            durationMinutes: 5,
+            tip: "Suhu ±85°C menjaga antioksidan antosianin tetap optimal."
+          },
+          {
+            phase: 4,
+            phaseLabel: "Pendinginan & Madu",
+            title: "Saring, Beri Lemon & Madu",
+            shortDesc: "Angkat bunga, tunggu hangat, lalu teteskan lemon & madu.",
+            detailDesc: "Saring kuntum bunga telang. Setelah suhu turun menjadi hangat, tambahkan 1 sdt perasan lemon (warna akan berubah menjadi ungu cerah) dan 1 sdm madu murni.",
+            durationMinutes: 2,
+            tip: "Perubahan warna biru ke ungu adalah tanda antosianin bereaksi alami dengan pH asam lemon."
+          },
+          {
+            phase: 5,
+            phaseLabel: "Siap Dikonsumsi",
+            title: "Nikmati Sambil Istirahatkan Mata",
+            shortDesc: "Minum santai sambil menerapkan aturan 20-20-20 untuk mata.",
+            detailDesc: "Minum perlahan selagi hangat atau tambahkan sedikit es batu di siang hari. Istirahatkan mata dari layar selama 5 menit.",
+            durationMinutes: 0,
+            tip: "Sangat cocok diminum sore hari saat bekerja di depan komputer."
+          }
+        ],
+        consumptionRules: "Diminum 1 kali sehari di sore hari atau saat kepala terasa tegang dan mata lelah.",
+        safetyNotes: "Sangat aman untuk konsumsi harian. Ibu hamil sebaiknya mengonsumsi dalam jumlah wajar dan berkonsultasi dengan dokter."
+      },
+      {
+        id: "chia-lemon-madu-diet",
+        title: "Chia Seed, Lemon & Madu Detoks Usus JSR",
+        reference: "Inspirasi JSR dr. Zaidul Akbar",
+        category: "Diet & Detoks",
+        prepTime: "12 Menit",
+        difficulty: "Sangat Mudah",
+        emoji: "🍋",
+        keywords: ["diet", "berat badan", "kurus", "langsing", "perut buncit", "detoks usus", "sembelit", "bab", "chia seed"],
+        summary: "Minuman kaya serat larut untuk membantu mengontrol nafsu makan, membersihkan saluran cerna, mengurangi perut buncit, dan mendukung program penurunan berat badan sehat.",
+        whyItWorks: "Chia seed mengembang hingga 10x lipat membentuk gel serat larut yang memberi rasa kenyang lebih lama dan menyapu sisa metabolisme di usus, sementara vitamin C lemon dan enzim madu mendukung metabolisme lemak.",
+        ingredients: [
+          { name: "Chia seed organik", amount: "1 sdm", note: "Sumber serat larut & omega-3" },
+          { name: "Perasan jeruk lemon / nipis", amount: "1 sdm", note: "Segar, baru diperas" },
+          { name: "Madu murni", amount: "1 sdt", note: "Pemanis alami rendah kalori" },
+          { name: "Air mineral hangat kuku", amount: "350 ml", note: "Membantu chia mengembang merata" }
+        ],
+        flowchartSteps: [
+          {
+            phase: 1,
+            phaseLabel: "Persiapan Bahan",
+            title: "Siapkan Air Hangat & Chia",
+            shortDesc: "Siapkan 350 ml air hangat kuku dan 1 sdm chia seed.",
+            detailDesc: "Tuang 350 ml air mineral hangat kuku (bukan air mendidih) ke dalam gelas tinggi atau botol minum bersih.",
+            durationMinutes: 0,
+            tip: "Air hangat kuku membantu biji chia mengembang lebih cepat dan tidak menggumpal."
+          },
+          {
+            phase: 2,
+            phaseLabel: "Pemrosesan",
+            title: "Tabur & Aduk Cepat",
+            shortDesc: "Masukkan chia seed sambil diaduk agar tidak menggumpal.",
+            detailDesc: "Masukkan 1 sdm chia seed sedikit demi sedikit sambil langsung diaduk rata selama 30 detik agar semua biji terpisah sempurna.",
+            durationMinutes: 0,
+            tip: "Aduk kembali setelah menit ke-2 untuk memastikan tidak ada gumpalan di dasar gelas."
+          },
+          {
+            phase: 3,
+            phaseLabel: "Ekstraksi",
+            title: "Rendam 10 Menit Hingga Gel",
+            shortDesc: "Diamkan 10 menit sampai terbentuk lapisan gel bening.",
+            detailDesc: "Biarkan chia seed terendam selama 10 menit hingga setiap bijinya diselimuti lapisan gel bening yang lembut.",
+            durationMinutes: 10,
+            tip: "Jangan pernah mengonsumsi chia seed kering langsung tanpa direndam terlebih dahulu."
+          },
+          {
+            phase: 4,
+            phaseLabel: "Pendinginan & Madu",
+            title: "Tambah Lemon & Madu",
+            shortDesc: "Campurkan perasan lemon segar dan 1 sdt madu murni.",
+            detailDesc: "Setelah chia mengembang sempurna, tambahkan 1 sdm perasan lemon segar dan 1 sdt madu murni, lalu aduk merata.",
+            durationMinutes: 0,
+            tip: "Boleh tambahkan sejumput garam Himalaya untuk tambahan mineral elektrolit."
+          },
+          {
+            phase: 5,
+            phaseLabel: "Siap Dikonsumsi",
+            title: "Minum Sebelum Makan",
+            shortDesc: "Konsumsi 20–30 menit sebelum sarapan atau makan siang.",
+            detailDesc: "Minum perlahan hingga habis. Imbangi dengan minum air putih yang cukup sepanjang hari agar serat bekerja optimal.",
+            durationMinutes: 0,
+            tip: "Kurangi gula rafinasi dan tepung agar hasil diet dan detoks lebih maksimal."
+          }
+        ],
+        consumptionRules: "Diminum 1 kali sehari di pagi hari sebelum sarapan atau 30 menit sebelum makan siang.",
+        safetyNotes: "Bagi penderita maag sensitif, kurangi perasan lemon menjadi 1/2 sdt dan minum setelah makan ringan. Pastikan selalu minum cukup air putih saat mengonsumsi chia seed."
+      },
+      {
+        id: "temulawak-meniran-liver",
+        title: "Rebusan Temulawak, Meniran & Kunyit",
+        reference: "Fitoterapi & Jamu Nusantara",
+        category: "Liver & Stamina",
+        prepTime: "20 Menit",
+        difficulty: "Mudah",
+        emoji: "🌱",
+        keywords: ["liver", "hati", "fatty liver", "nafsu makan", "lelah", "kelelahan kronis", "lemas", "temulawak", "meniran", "imun"],
+        summary: "Ramuan hepatoprotektor alami untuk menjaga kesehatan organ hati (liver), memulihkan kelelahan kronis, meningkatkan nafsu makan, serta memperkuat daya tahan tubuh.",
+        whyItWorks: "Temulawak (Curcuma xanthorrhiza) mengandung xanthorrhizol dan kurkuminoid yang melindungi sel hati serta melancarkan empedu, dipadukan dengan herba meniran (Phyllanthus niruri) sebagai imunomodulator alami yang teruji.",
+        ingredients: [
+          { name: "Temulawak segar", amount: "2 ruas jari", note: "Cuci bersih, iris tipis" },
+          { name: "Herba meniran kering / segar", amount: "1 genggam kecil (±10 gram)", note: "Cuci bersih" },
+          { name: "Kunyit segar", amount: "1/2 ruas jari", note: "Iris tipis" },
+          { name: "Air mineral", amount: "500 ml", note: "Direbus hingga tersisa ±300 ml" },
+          { name: "Madu murni", amount: "1 sdm", note: "Untuk menyeimbangkan rasa pahit ringan" }
+        ],
+        flowchartSteps: [
+          {
+            phase: 1,
+            phaseLabel: "Persiapan Bahan",
+            title: "Cuci Bersih Temulawak & Meniran",
+            shortDesc: "Bilas rimpang temulawak, kunyit, dan daun meniran.",
+            detailDesc: "Cuci bersih temulawak dan kunyit dengan sikat lembut di air mengalir. Bilas pula herba meniran hingga bersih dari debu.",
+            durationMinutes: 0,
+            tip: "Pilih temulawak yang segar, padat, dan beraroma khas kuat."
+          },
+          {
+            phase: 2,
+            phaseLabel: "Pemrosesan",
+            title: "Iris Tipis Rimpang",
+            shortDesc: "Iris tipis temulawak dan kunyit setebal 2 mm.",
+            detailDesc: "Iris tipis temulawak dan kunyit agar senyawa xanthorrhizol dan kurkumin mudah terekstrak saat direbus.",
+            durationMinutes: 0,
+            tip: "Gunakan panci stainless steel atau kaca agar tidak bereaksi dengan zat aktif herbal."
+          },
+          {
+            phase: 3,
+            phaseLabel: "Ekstraksi",
+            title: "Rebus Api Kecil 10 Menit",
+            shortDesc: "Masak semua bahan dengan 500 ml air selama 10 menit.",
+            detailDesc: "Masukkan temulawak, kunyit, dan meniran ke dalam 500 ml air. Rebus dengan api kecil selama 10 menit hingga air menyusut menjadi sekitar 300 ml dan berwarna kuning keemasan.",
+            durationMinutes: 10,
+            tip: "Hindari api terlalu besar agar rasa tidak terlalu pahit."
+          },
+          {
+            phase: 4,
+            phaseLabel: "Pendinginan & Madu",
+            title: "Saring & Tambah Madu",
+            shortDesc: "Saring ke gelas, tunggu hangat, lalu tambahkan madu.",
+            detailDesc: "Saring air rebusan ke gelas bersih. Diamkan 3 menit hingga hangat kuku, kemudian tambahkan 1 sdm madu murni untuk menyeimbangkan rasa.",
+            durationMinutes: 3,
+            tip: "Madu membuat rasa temulawak dan meniran jauh lebih nikmat diminum."
+          },
+          {
+            phase: 5,
+            phaseLabel: "Siap Dikonsumsi",
+            title: "Minum Hangat Setelah Makan",
+            shortDesc: "Konsumsi hangat untuk mendukung pemulihan stamina & liver.",
+            detailDesc: "Minum perlahan selagi hangat setelah makan pagi atau sore. Istirahat cukup agar regenerasi sel hati berjalan optimal.",
+            durationMinutes: 0,
+            tip: "Konsumsi rutin 3–4 kali seminggu sudah cukup untuk perawatan kesehatan liver."
+          }
+        ],
+        consumptionRules: "Diminum 1 kali sehari setelah makan, 3–4 kali dalam seminggu.",
+        safetyNotes: "Tidak dianjurkan bagi penderita penyumbatan saluran empedu (batu empedu berat) atau penyakit autoimun tertentu tanpa pengawasan dokter karena meniran bersifat menstimulasi sistem imun."
+      }
+    ];
+
+    // Kata kunci tambahan untuk 9 resep pertama agar Smart Local Matcher sangat akurat
+    const EXTRA_KEYWORDS = {
+      "ultimate-rempah-jsr": ["imun", "imunitas", "detoks", "pegal", "stamina", "lelah", "lemas", "radang", "sehat", "jsr", "zaidul akbar", "rempah"],
+      "air-tajin-madu": ["maag", "gerd", "asam lambung", "lambung", "perih", "mual", "ulu hati", "kembung", "tukak"],
+      "wedang-rempah-batuk": ["batuk", "flu", "pilek", "tenggorokan", "gatal", "radang tenggorokan", "demam", "meriang", "dahak", "lendir"],
+      "nabeez-kurma-chia": ["energi", "puasa", "sahur", "pencernaan", "sembelit", "bab", "kurma", "nabeez", "lemas"],
+      "bawang-putih-jahe-lemon": ["kolesterol", "ldl", "jantung", "tengkuk", "pegal tengkuk", "sirkulasi darah", "darah kental", "lemak darah"],
+      "daun-salam-sereh-asam-urat": ["asam urat", "sendi", "nyeri sendi", "pegal linu", "bengkak", "kaki nyeri", "rematik", "encok"],
+      "pandan-jahe-insomnia": ["insomnia", "susah tidur", "tidur", "cemas", "stres", "gelisah", "begadang", "relaksasi", "tenang"],
+      "kunyit-asam-nyeri-haid": ["haid", "nyeri haid", "menstruasi", "kram perut", "keputihan", "datang bulan", "hormon", "wanita"],
+      "seledri-mentimun-darah-tinggi": ["darah tinggi", "hipertensi", "tensi", "pusing", "kepala berat", "tegang", "seledri"]
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE & LOCAL STORAGE
+    // =========================================================================
+    const state = {
+      activeTab: 'home',
+      previousTab: 'home',
+      selectedCategory: 'Semua',
+      searchQuery: '',
+      currentRecipe: null,
+      favorites: [],
+      lastConsultQuery: '',
+      checkedIngredients: {}, // { recipeId: Set(indices) }
+      activeTimer: null, // { stepIndex, remainingSeconds, totalSeconds, intervalId, isRunning }
+      aiGeneratedRecipes: {}, // cache AI recipes by ID so favorites work seamlessly
+      apiKey: '',
+      aiModel: 'gemini-2.5-flash'
+    };
+
+    // Phase visual color mapping for Flowchart
+    const PHASE_STYLES = {
+      1: { bg: 'bg-emerald-50', border: 'border-emerald-200', badge: 'bg-emerald-700 text-white', icon: 'droplets', text: 'text-emerald-900', accent: '#047857' },
+      2: { bg: 'bg-teal-50', border: 'border-teal-200', badge: 'bg-teal-700 text-white', icon: 'scissors', text: 'text-teal-900', accent: '#0F766E' },
+      3: { bg: 'bg-amber-50', border: 'border-amber-200', badge: 'bg-amber-600 text-white', icon: 'flame', text: 'text-amber-900', accent: '#D97706' },
+      4: { bg: 'bg-orange-50', border: 'border-orange-200', badge: 'bg-orange-600 text-white', icon: 'thermometer', text: 'text-orange-900', accent: '#EA580C' },
+      5: { bg: 'bg-lime-50', border: 'border-lime-300', badge: 'bg-botanical-primary text-white', icon: 'cup-soda', text: 'text-botanical-primary', accent: '#1B4332' }
+    };
+
+    function loadStorage() {
+      try {
+        const savedFavs = localStorage.getItem('herbaflow_favorites');
+        if (savedFavs) state.favorites = JSON.parse(savedFavs);
+        const savedAi = localStorage.getItem('herbaflow_ai_recipes');
+        if (savedAi) state.aiGeneratedRecipes = JSON.parse(savedAi);
+        const savedKey = localStorage.getItem('herbaflow_gemini_api_key');
+        if (savedKey) state.apiKey = savedKey.trim();
+        const savedModel = localStorage.getItem('herbaflow_gemini_model');
+        if (savedModel) state.aiModel = savedModel;
+      } catch (e) {
+        console.warn('Gagal memuat penyimpanan lokal:', e);
+      }
+    }
+
+    function saveStorage() {
+      try {
+        localStorage.setItem('herbaflow_favorites', JSON.stringify(state.favorites));
+        localStorage.setItem('herbaflow_ai_recipes', JSON.stringify(state.aiGeneratedRecipes));
+      } catch (e) {
+        console.warn('Gagal menyimpan ke penyimpanan lokal:', e);
+      }
+    }
+
+    // =========================================================================
+    // 2B. API KEY SETTINGS MODAL & STATUS INDICATOR
+    // =========================================================================
+    function updateApiStatusUI() {
+      const dot = document.getElementById('api-status-dot');
+      const label = document.getElementById('api-status-label');
+      if (!dot || !label) return;
+
+      if (state.apiKey && state.apiKey.length > 10) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        label.textContent = 'AI Aktif';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        label.textContent = 'API Key';
+      }
+    }
+
+    function openSettingsModal() {
+      const modal = document.getElementById('settings-modal');
+      const input = document.getElementById('input-api-key');
+      const select = document.getElementById('select-ai-model');
+      const testRes = document.getElementById('api-test-result');
+
+      input.value = state.apiKey || '';
+      input.type = 'password';
+      select.value = state.aiModel || 'gemini-2.5-flash';
+      testRes.classList.add('hidden');
+
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settings-modal').classList.add('hidden');
+    }
+
+    function toggleApiKeyVisibility() {
+      const input = document.getElementById('input-api-key');
+      const btn = document.getElementById('btn-toggle-key-vis');
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.innerHTML = '<i data-lucide="eye-off" class="w-4 h-4"></i>';
+      } else {
+        input.type = 'password';
+        btn.innerHTML = '<i data-lucide="eye" class="w-4 h-4"></i>';
+      }
+      lucide.createIcons();
+    }
+
+    function saveApiSettings() {
+      const key = document.getElementById('input-api-key').value.trim();
+      const model = document.getElementById('select-ai-model').value;
+      state.apiKey = key;
+      state.aiModel = model;
+
+      try {
+        if (key) localStorage.setItem('herbaflow_gemini_api_key', key);
+        else localStorage.removeItem('herbaflow_gemini_api_key');
+        localStorage.setItem('herbaflow_gemini_model', model);
+      } catch (e) {
+        console.warn('Gagal menyimpan pengaturan API:', e);
+      }
+
+      updateApiStatusUI();
+      closeSettingsModal();
+      showToast(key ? 'API Key & Model AI berhasil disimpan!' : 'Pengaturan disimpan (Mode Cerdas Lokal aktif).');
+    }
+
+    function clearApiSettings() {
+      state.apiKey = '';
+      document.getElementById('input-api-key').value = '';
+      try {
+        localStorage.removeItem('herbaflow_gemini_api_key');
+      } catch (e) {}
+      updateApiStatusUI();
+      const testRes = document.getElementById('api-test-result');
+      testRes.className = 'p-3 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200';
+      testRes.textContent = 'API Key dihapus. Aplikasi tetap berjalan lancar menggunakan Mode Cerdas Lokal (Offline-Ready).';
+      testRes.classList.remove('hidden');
+      showToast('API Key berhasil dihapus.', 'warning');
+    }
+
+    async function testApiConnection() {
+      const key = document.getElementById('input-api-key').value.trim();
+      const model = document.getElementById('select-ai-model').value;
+      const testRes = document.getElementById('api-test-result');
+      const btn = document.getElementById('btn-test-api');
+
+      if (!key) {
+        testRes.className = 'p-3 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200';
+        testRes.textContent = 'Masukkan Gemini API Key terlebih dahulu untuk mengetes koneksi mandiri.';
+        testRes.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+      testRes.className = 'p-3 rounded-xl text-xs font-semibold bg-blue-50 text-blue-800 border border-blue-200';
+      testRes.textContent = `Menghubungi model ${model}...`;
+      testRes.classList.remove('hidden');
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: 'Balas dengan satu kata: OK' }] }]
+          })
+        });
+
+        if (resp.ok) {
+          testRes.className = 'p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200';
+          testRes.textContent = `Berhasil terhubung ke ${model}! Klik "Simpan" untuk mengaktifkan peracik AI.`;
+        } else {
+          let errDetail = `HTTP ${resp.status}`;
+          try {
+            const errJson = await resp.json();
+            if (errJson?.error?.message) errDetail = errJson.error.message;
+          } catch (_) {}
+
+          let friendlyMsg = `Gagal terhubung (${errDetail}).`;
+          if (resp.status === 400 || resp.status === 401 || resp.status === 403) {
+            friendlyMsg = 'API Key tidak valid atau belum memiliki izin. Periksa kembali key dari Google AI Studio.';
+          } else if (resp.status === 429) {
+            friendlyMsg = 'Kuota API Key sedang penuh (Rate Limit 429). Coba lagi beberapa saat atau ganti model lain.';
+          } else if (resp.status === 404) {
+            friendlyMsg = `Model ${model} tidak ditemukan untuk key ini. Silakan pilih model lain (misal gemini-2.5-flash).`;
+          }
+
+          testRes.className = 'p-3 rounded-xl text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200';
+          testRes.textContent = friendlyMsg;
+        }
+      } catch (err) {
+        testRes.className = 'p-3 rounded-xl text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200';
+        testRes.textContent = 'Tidak ada koneksi internet atau permintaan diblokir jaringan. Mode Cerdas Lokal tetap bisa digunakan secara offline.';
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-60');
+      }
+    }
+
+    // =========================================================================
+    // 3. NAVIGATION & UI HELPERS
+    // =========================================================================
+    function switchTab(tabName) {
+      stopAnyActiveTimer();
+      state.activeTab = tabName;
+
+      // Hide all sections
+      document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`view-${tabName}`);
+      if (target) target.classList.remove('hidden');
+
+      // Update Desktop Nav styling
+      document.querySelectorAll('.nav-btn-desktop').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-botanical-primary', 'shadow-sm');
+        btn.classList.add('text-botanical-muted', 'hover:text-botanical-primary');
+      });
+      const activeDesktop = document.getElementById(`nav-desktop-${tabName}`);
+      if (activeDesktop) {
+        activeDesktop.classList.add('bg-white', 'text-botanical-primary', 'shadow-sm');
+        activeDesktop.classList.remove('text-botanical-muted');
+      }
+
+      // Update Mobile Nav styling
+      document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+        btn.classList.remove('text-botanical-primary', 'bg-botanical-sageSoft/70');
+        btn.classList.add('text-gray-400');
+      });
+      const activeMobile = document.getElementById(`nav-mobile-${tabName}`);
+      if (activeMobile) {
+        activeMobile.classList.add('text-botanical-primary', 'bg-botanical-sageSoft/70');
+        activeMobile.classList.remove('text-gray-400');
+      }
+
+      if (tabName === 'catalog') renderCatalog();
+      if (tabName === 'favorites') renderFavorites();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    function openRecipeDetail(recipe) {
+      stopAnyActiveTimer();
+      if (state.activeTab !== 'detail') {
+        state.previousTab = state.activeTab;
+      }
+      state.currentRecipe = recipe;
+      renderRecipeDetail(recipe);
+
+      document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById('view-detail').classList.remove('hidden');
+      state.activeTab = 'detail';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    function goBackFromDetail() {
+      switchTab(state.previousTab || 'home');
+    }
+
+    function updateFavoriteBadges() {
+      const count = state.favorites.length;
+      const dBadge = document.getElementById('fav-badge-desktop');
+      const mBadge = document.getElementById('fav-badge-mobile');
+      if (count > 0) {
+        dBadge.textContent = count;
+        mBadge.textContent = count;
+        dBadge.classList.remove('hidden');
+        mBadge.classList.remove('hidden');
+      } else {
+        dBadge.classList.add('hidden');
+        mBadge.classList.add('hidden');
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'error'
+        ? 'bg-red-600 text-white'
+        : type === 'warning'
+          ? 'bg-amber-600 text-white'
+          : 'bg-botanical-primary text-white';
+
+      toast.className = `${bgClass} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2.5 pointer-events-auto transform transition-all duration-300 translate-y-[-10px] opacity-0`;
+      toast.innerHTML = `
+        <i data-lucide="${type === 'error' ? 'alert-circle' : type === 'warning' ? 'bell-ring' : 'check-circle-2'}" class="w-4 h-4 shrink-0"></i>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-[-10px]', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-[-10px]');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // Gentle Web Audio API Chime when timer finishes
+    function playGentleChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const notes = [523.25, 659.25, 783.99]; // C5, E5, G5
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.18);
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.18);
+          gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + idx * 0.18 + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.18 + 0.6);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.18);
+          osc.stop(ctx.currentTime + idx * 0.18 + 0.65);
+        });
+      } catch (e) {
+        // Ignore audio errors if blocked by browser policy
+      }
+    }
+
+    // =========================================================================
+    // 4. RENDERING: CHIPS, HOME FEATURED, CATALOG & FAVORITES
+    // =========================================================================
+    function renderSymptomChips() {
+      const container = document.getElementById('symptom-chips-container');
+      container.innerHTML = SYMPTOM_CHIPS.map(chip => `
+        <button
+          type="button"
+          onclick="handleChipClick('${chip.query.replace(/'/g, "\\'")}')"
+          class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 text-white text-xs font-semibold border border-white/15 transition-all"
+        >
+          ${chip.label}
+        </button>
+      `).join('');
+    }
+
+    function createRecipeCardHTML(recipe) {
+      const isFav = state.favorites.includes(recipe.id);
+      return `
+        <article
+          onclick="openRecipeById('${recipe.id}')"
+          class="group cursor-pointer bg-white rounded-2xl border border-emerald-900/10 p-5 shadow-soft hover:shadow-card hover:-translate-y-0.5 transition-all flex flex-col justify-between"
+        >
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div class="w-11 h-11 rounded-xl bg-botanical-sageSoft flex items-center justify-center text-2xl border border-emerald-100">
+                ${recipe.emoji || '🌿'}
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 text-[11px] font-bold border border-amber-200/70">
+                ${recipe.category}
+              </span>
+            </div>
+
+            <h3 class="font-extrabold text-botanical-primary text-base leading-snug group-hover:text-botanical-primaryLight transition-colors mb-1.5">
+              ${recipe.title}
+            </h3>
+            <p class="text-xs text-botanical-muted line-clamp-2 leading-relaxed mb-4">
+              ${recipe.summary}
+            </p>
+          </div>
+
+          <div class="pt-3 border-t border-gray-100 flex items-center justify-between text-xs text-botanical-muted">
+            <div class="flex items-center gap-3">
+              <span class="inline-flex items-center gap-1 font-medium">
+                <i data-lucide="clock" class="w-3.5 h-3.5 text-botanical-primaryLight"></i>
+                ${recipe.prepTime}
+              </span>
+              <span class="inline-flex items-center gap-1 font-medium">
+                <i data-lucide="git-branch" class="w-3.5 h-3.5 text-botanical-turmeric"></i>
+                ${recipe.flowchartSteps.length} Tahap
+              </span>
+            </div>
+            <span class="${isFav ? 'text-rose-500' : 'text-gray-300'}">
+              <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'fill-rose-500' : ''}"></i>
+            </span>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderHomeFeatured() {
+      const grid = document.getElementById('home-featured-grid');
+      const featured = CURATED_RECIPES.slice(0, 4);
+      grid.innerHTML = featured.map(createRecipeCardHTML).join('');
+    }
+
+    function renderCatalogFilters() {
+      const categories = ['Semua', ...new Set(CURATED_RECIPES.map(r => r.category))];
+      const container = document.getElementById('catalog-category-filters');
+      container.innerHTML = categories.map(cat => {
+        const active = state.selectedCategory === cat;
+        return `
+          <button
+            onclick="setCatalogCategory('${cat}')"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all ${
+              active
+                ? 'bg-botanical-primary text-white shadow-soft'
+                : 'bg-white text-botanical-muted border border-emerald-900/10 hover:bg-botanical-sageSoft hover:text-botanical-primary'
+            }"
+          >
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setCatalogCategory(cat) {
+      state.selectedCategory = cat;
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      renderCatalogFilters();
+      const q = state.searchQuery.toLowerCase().trim();
+      const filtered = CURATED_RECIPES.filter(r => {
+        const matchCat = state.selectedCategory === 'Semua' || r.category === state.selectedCategory;
+        const matchText = !q ||
+          r.title.toLowerCase().includes(q) ||
+          r.summary.toLowerCase().includes(q) ||
+          r.category.toLowerCase().includes(q) ||
+          r.ingredients.some(i => i.name.toLowerCase().includes(q));
+        return matchCat && matchText;
+      });
+
+      const grid = document.getElementById('catalog-grid');
+      const empty = document.getElementById('catalog-empty');
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+      } else {
+        empty.classList.add('hidden');
+        grid.innerHTML = filtered.map(createRecipeCardHTML).join('');
+      }
+      lucide.createIcons();
+    }
+
+    function renderFavorites() {
+      const allRecipes = [...CURATED_RECIPES, ...Object.values(state.aiGeneratedRecipes)];
+      const favRecipes = state.favorites
+        .map(id => allRecipes.find(r => r.id === id))
+        .filter(Boolean);
+
+      const grid = document.getElementById('favorites-grid');
+      const empty = document.getElementById('favorites-empty');
+
+      if (favRecipes.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+      } else {
+        empty.classList.add('hidden');
+        grid.innerHTML = favRecipes.map(createRecipeCardHTML).join('');
+      }
+      lucide.createIcons();
+    }
+
+    function openRecipeById(id) {
+      const found = CURATED_RECIPES.find(r => r.id === id) || state.aiGeneratedRecipes[id];
+      if (found) openRecipeDetail(found);
+    }
+
+    // =========================================================================
+    // 5. RENDERING: RECIPE DETAIL, INTERACTIVE FLOWCHART & TIMER
+    // =========================================================================
+    function renderRecipeDetail(recipe) {
+      const isFav = state.favorites.includes(recipe.id);
+      updateDetailFavButton(isFav);
+
+      if (!state.checkedIngredients[recipe.id]) {
+        state.checkedIngredients[recipe.id] = new Set();
+      }
+      const checkedSet = state.checkedIngredients[recipe.id];
+
+      // Build Flowchart HTML
+      const flowchartHTML = recipe.flowchartSteps.map((step, idx) => {
+        const style = PHASE_STYLES[step.phase] || PHASE_STYLES[(idx % 5) + 1];
+        const isLast = idx === recipe.flowchartSteps.length - 1;
+        return `
+          <div class="flex flex-col lg:flex-row items-center shrink-0">
+            <button
+              type="button"
+              onclick="focusStepDetail(${idx})"
+              class="w-full lg:w-48 text-left p-3.5 rounded-2xl ${style.bg} border-2 ${style.border} hover:scale-[1.02] active:scale-[0.98] transition-all shadow-sm group focus:outline-none focus:ring-2 focus:ring-botanical-turmeric"
+            >
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider ${style.badge}">
+                  Tahap ${idx + 1}
+                </span>
+                <i data-lucide="${style.icon}" class="w-4 h-4 ${style.text} opacity-80"></i>
+              </div>
+              <div class="text-[11px] font-bold ${style.text} opacity-75 mb-0.5">${step.phaseLabel || 'Langkah'}</div>
+              <div class="font-extrabold text-sm ${style.text} leading-snug mb-1">${step.title}</div>
+              <p class="text-[11px] text-gray-600 line-clamp-2 leading-relaxed">${step.shortDesc}</p>
+              ${step.durationMinutes > 0 ? `
+                <div class="mt-2 inline-flex items-center gap-1 text-[10px] font-bold ${style.text} bg-white/70 px-2 py-0.5 rounded-full">
+                  <i data-lucide="timer" class="w-3 h-3"></i> ${step.durationMinutes} Menit
+                </div>
+              ` : ''}
+            </button>
+
+            ${!isLast ? `
+              <div class="flex items-center justify-center py-1.5 lg:py-0 lg:px-2 text-botanical-primaryLight/60">
+                <i data-lucide="arrow-down" class="w-5 h-5 lg:hidden"></i>
+                <i data-lucide="arrow-right" class="w-5 h-5 hidden lg:block"></i>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      // Build Ingredients Checklist HTML
+      const ingredientsHTML = recipe.ingredients.map((ing, idx) => {
+        const checked = checkedSet.has(idx);
+        return `
+          <label class="flex items-start gap-3 p-3 rounded-xl border ${checked ? 'bg-botanical-sageSoft/50 border-emerald-200' : 'bg-white border-gray-100 hover:border-emerald-200'} cursor-pointer transition-all">
+            <input
+              type="checkbox"
+              ${checked ? 'checked' : ''}
+              onchange="toggleIngredient('${recipe.id}', ${idx})"
+              class="mt-0.5 w-4 h-4 rounded text-botanical-primary focus:ring-botanical-primaryLight accent-botanical-primary cursor-pointer"
+            />
+            <div class="flex-1">
+              <div class="flex flex-wrap items-baseline justify-between gap-1">
+                <span class="font-bold text-sm ${checked ? 'line-through text-gray-400' : 'text-botanical-ink'}">${ing.name}</span>
+                <span class="text-xs font-extrabold text-botanical-primary bg-botanical-sageSoft px-2 py-0.5 rounded-md">${ing.amount}</span>
+              </div>
+              ${ing.note ? `<p class="text-xs text-botanical-muted mt-0.5">${ing.note}</p>` : ''}
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      // Build Detailed Steps HTML with Interactive Timer
+      const stepsDetailHTML = recipe.flowchartSteps.map((step, idx) => {
+        const style = PHASE_STYLES[step.phase] || PHASE_STYLES[(idx % 5) + 1];
+        const hasTimer = step.durationMinutes && step.durationMinutes > 0;
+        return `
+          <div id="step-detail-${idx}" class="rounded-2xl bg-white border border-emerald-900/10 p-5 shadow-soft transition-all">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl ${style.badge} flex items-center justify-center font-extrabold text-sm">
+                  ${idx + 1}
+                </span>
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-botanical-muted block leading-none mb-0.5">${step.phaseLabel || `Tahap ${idx + 1}`}</span>
+                  <h4 class="font-extrabold text-botanical-primary text-base leading-tight">${step.title}</h4>
+                </div>
+              </div>
+              ${hasTimer ? `
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold">
+                  <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                  Durasi: ${step.durationMinutes} Menit
+                </span>
+              ` : ''}
+            </div>
+
+            <p class="text-sm text-gray-700 leading-relaxed mb-3">${step.detailDesc}</p>
+
+            ${step.tip ? `
+              <div class="flex items-start gap-2 p-3 rounded-xl bg-botanical-sageSoft/60 border border-emerald-100 text-xs text-botanical-primary mb-3">
+                <i data-lucide="lightbulb" class="w-4 h-4 text-botanical-turmeric shrink-0 mt-0.5"></i>
+                <span><strong>Tips Penting:</strong> ${step.tip}</span>
+              </div>
+            ` : ''}
+
+            ${hasTimer ? `
+              <div class="mt-3 pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                  <div class="w-9 h-9 rounded-xl bg-botanical-primary text-white flex items-center justify-center">
+                    <i data-lucide="timer" class="w-4 h-4"></i>
+                  </div>
+                  <div>
+                    <span class="text-[10px] font-bold uppercase text-botanical-muted block">Timer Seduh / Rebus</span>
+                    <span id="timer-display-${idx}" class="font-extrabold text-lg text-botanical-primary tabular-nums">${formatTime(step.durationMinutes * 60)}</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button
+                    id="timer-btn-start-${idx}"
+                    onclick="toggleStepTimer(${idx}, ${step.durationMinutes})"
+                    class="px-3.5 py-2 rounded-xl bg-botanical-primary hover:bg-botanical-primaryLight text-white text-xs font-bold transition-colors flex items-center gap-1.5"
+                  >
+                    <i data-lucide="play" class="w-3.5 h-3.5"></i> Mulai
+                  </button>
+                  <button
+                    onclick="resetStepTimer(${idx}, ${step.durationMinutes})"
+                    class="px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold transition-colors flex items-center gap-1"
+                  >
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
+                  </button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('detail-content').innerHTML = `
+        ${recipe.isLocalFallback ? `
+          <!-- Smart Local Fallback Banner -->
+          <div class="rounded-2xl bg-gradient-to-r from-amber-50 via-emerald-50/70 to-amber-50 border border-amber-200/90 p-4 sm:p-5 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+                <i data-lucide="cpu" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-0.5">
+                  <span class="font-extrabold text-botanical-primary text-sm">Mode Cerdas Lokal (Offline-Ready)</span>
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">14 Resep Terkurasi</span>
+                </div>
+                <p class="text-xs text-gray-700 leading-relaxed">
+                  ${recipe.fallbackReason || 'Resep terbaik dicocokkan otomatis dari database herbal terpercaya kami.'}
+                  Ingin racikan AI kustom tanpa batas?
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onclick="openSettingsModal()"
+              class="px-4 py-2 rounded-xl bg-botanical-primary hover:bg-botanical-primaryLight text-white text-xs font-bold transition-colors shrink-0 flex items-center justify-center gap-1.5 shadow-sm"
+            >
+              <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+              Aktifkan AI (Isi API Key)
+            </button>
+          </div>
+        ` : ''}
+
+        <!-- Recipe Header Card -->
+        <div class="rounded-3xl bg-white border border-emerald-900/10 p-6 sm:p-8 shadow-card">
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-botanical-sageSoft text-botanical-primary text-xs font-bold border border-emerald-200">
+              <i data-lucide="award" class="w-3.5 h-3.5 text-botanical-turmeric"></i>
+              ${recipe.reference}
+            </span>
+            <span class="px-3 py-1 rounded-full bg-amber-50 text-amber-800 text-xs font-bold border border-amber-200/70">
+              ${recipe.category}
+            </span>
+            ${recipe.isAI ? `
+              <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-200">
+                <i data-lucide="sparkles" class="w-3 h-3"></i> Racikan Khusus AI
+              </span>
+            ` : ''}
+          </div>
+
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-botanical-primary leading-tight mb-3">
+            ${recipe.emoji ? `<span class="mr-1.5">${recipe.emoji}</span>` : ''}${recipe.title}
+          </h1>
+
+          <p class="text-sm sm:text-base text-gray-600 leading-relaxed mb-5">${recipe.summary}</p>
+
+          <div class="flex flex-wrap gap-3 text-xs font-semibold text-botanical-primary">
+            <div class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-botanical-bg border border-emerald-900/5">
+              <i data-lucide="clock" class="w-4 h-4 text-botanical-primaryLight"></i>
+              Estimasi: ${recipe.prepTime}
+            </div>
+            <div class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-botanical-bg border border-emerald-900/5">
+              <i data-lucide="bar-chart-2" class="w-4 h-4 text-botanical-turmeric"></i>
+              Kesulitan: ${recipe.difficulty}
+            </div>
+            <div class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-botanical-bg border border-emerald-900/5">
+              <i data-lucide="list-checks" class="w-4 h-4 text-emerald-600"></i>
+              ${recipe.ingredients.length} Bahan Alami
+            </div>
+          </div>
+        </div>
+
+        <!-- Benefits & Why It Works -->
+        <div class="rounded-2xl bg-gradient-to-br from-botanical-sageSoft/80 to-white border border-emerald-200/80 p-5 sm:p-6 shadow-soft">
+          <div class="flex items-center gap-2 mb-2">
+            <div class="w-8 h-8 rounded-lg bg-botanical-primary text-white flex items-center justify-center">
+              <i data-lucide="heart-pulse" class="w-4 h-4"></i>
+            </div>
+            <h2 class="text-base sm:text-lg font-extrabold text-botanical-primary">Mengapa Kombinasi Bahan Ini Bekerja?</h2>
+          </div>
+          <p class="text-sm text-gray-700 leading-relaxed">${recipe.whyItWorks}</p>
+        </div>
+
+        <!-- Interactive Flowchart Section -->
+        <div class="rounded-3xl bg-white border border-emerald-900/10 p-5 sm:p-7 shadow-card">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-botanical-primary flex items-center gap-2">
+                <i data-lucide="git-branch" class="w-5 h-5 text-botanical-turmeric"></i>
+                Flowchart Alur Pembuatan
+              </h2>
+              <p class="text-xs sm:text-sm text-botanical-muted">Klik salah satu blok tahapan di bawah untuk melihat detail langkahnya.</p>
+            </div>
+            <span class="text-[11px] font-bold text-botanical-primaryLight bg-botanical-sageSoft px-3 py-1 rounded-full self-start sm:self-auto">
+              Interaktif • ${recipe.flowchartSteps.length} Tahap
+            </span>
+          </div>
+
+          <div class="flex flex-col lg:flex-row lg:items-stretch lg:overflow-x-auto pb-2 gap-1">
+            ${flowchartHTML}
+          </div>
+        </div>
+
+        <!-- Two-column layout: Ingredients & Step-by-Step -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          
+          <!-- Ingredients Checklist -->
+          <div class="lg:col-span-5 rounded-2xl bg-white border border-emerald-900/10 p-5 sm:p-6 shadow-soft lg:sticky lg:top-20">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-lg font-extrabold text-botanical-primary flex items-center gap-2">
+                <i data-lucide="shopping-basket" class="w-5 h-5 text-botanical-primaryLight"></i>
+                Bahan &amp; Takaran
+              </h2>
+              <span id="ing-progress" class="text-xs font-bold text-botanical-primary bg-botanical-sageSoft px-2.5 py-1 rounded-full">
+                ${checkedSet.size}/${recipe.ingredients.length} Siap
+              </span>
+            </div>
+            <div class="space-y-2.5" id="ingredients-list-container">
+              ${ingredientsHTML}
+            </div>
+          </div>
+
+          <!-- Detailed Step-by-Step Instructions -->
+          <div class="lg:col-span-7 space-y-4">
+            <h2 class="text-lg sm:text-xl font-extrabold text-botanical-primary flex items-center gap-2 px-1">
+              <i data-lucide="clipboard-list" class="w-5 h-5 text-botanical-turmeric"></i>
+              Detail Alur Pembuatan Step-by-Step
+            </h2>
+            ${stepsDetailHTML}
+          </div>
+        </div>
+
+        <!-- Consumption Rules & Safety Notes -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="rounded-2xl bg-white border border-emerald-900/10 p-5 sm:p-6 shadow-soft">
+            <div class="flex items-center gap-2.5 mb-2.5">
+              <div class="w-9 h-9 rounded-xl bg-emerald-100 text-botanical-primary flex items-center justify-center">
+                <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-extrabold text-botanical-primary text-base">Aturan Konsumsi &amp; Waktu Terbaik</h3>
+            </div>
+            <p class="text-sm text-gray-700 leading-relaxed">${recipe.consumptionRules}</p>
+          </div>
+
+          <div class="rounded-2xl bg-amber-50/70 border border-amber-200 p-5 sm:p-6 shadow-soft">
+            <div class="flex items-center gap-2.5 mb-2.5">
+              <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center">
+                <i data-lucide="alert-octagon" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-extrabold text-amber-950 text-base">Catatan Keamanan &amp; Kontraindikasi</h3>
+            </div>
+            <p class="text-sm text-amber-900/90 leading-relaxed">${recipe.safetyNotes}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    // Highlight & scroll to detailed step when clicking a Flowchart node
+    function focusStepDetail(stepIdx) {
+      const el = document.getElementById(`step-detail-${stepIdx}`);
+      if (!el) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.classList.remove('step-highlight');
+      void el.offsetWidth; // trigger reflow
+      el.classList.add('step-highlight');
+      setTimeout(() => el.classList.remove('step-highlight'), 1800);
+    }
+
+    // Toggle ingredient checkbox
+    function toggleIngredient(recipeId, idx) {
+      if (!state.checkedIngredients[recipeId]) {
+        state.checkedIngredients[recipeId] = new Set();
+      }
+      const set = state.checkedIngredients[recipeId];
+      if (set.has(idx)) set.delete(idx);
+      else set.add(idx);
+
+      if (state.currentRecipe && state.currentRecipe.id === recipeId) {
+        renderRecipeDetail(state.currentRecipe);
+        lucide.createIcons();
+      }
+    }
+
+    // =========================================================================
+    // 8. GEMINI AI CONSULTATION (ANTI-FAIL: RETRY, FALLBACK, ROBUST PARSER & SMART LOCAL MATCHER)
+    // =========================================================================
+    function handleChipClick(queryText) {
+      const input = document.getElementById('complaint-input');
+      input.value = queryText;
+      consultAI(queryText);
+    }
+
+    function retryLastConsult() {
+      if (state.lastConsultQuery) {
+        consultAI(state.lastConsultQuery);
+      }
+    }
+
+    // Smart Local Matcher: mencocokkan keluhan pengguna ke 14 resep terkurasi
+    function findBestLocalRecipe(complaintText) {
+      const cleanQuery = complaintText.toLowerCase().replace(/[^a-z0-9\s]/g, ' ');
+      const tokens = cleanQuery.split(/\s+/).filter(w => w.length >= 3);
+
+      let bestRecipe = CURATED_RECIPES[0];
+      let bestScore = -1;
+
+      CURATED_RECIPES.forEach(recipe => {
+        let score = 0;
+        const kws = [...(recipe.keywords || []), ...(EXTRA_KEYWORDS[recipe.id] || [])];
+        const titleLower = recipe.title.toLowerCase();
+        const catLower = recipe.category.toLowerCase();
+        const summaryLower = recipe.summary.toLowerCase();
+        const ingText = recipe.ingredients.map(i => i.name.toLowerCase()).join(' ');
+
+        // Pencocokan frasa utuh pada keywords (bobot tertinggi)
+        kws.forEach(kw => {
+          if (cleanQuery.includes(kw)) score += 10;
+        });
+
+        // Pencocokan per kata
+        tokens.forEach(tok => {
+          if (kws.some(kw => kw.includes(tok) || tok.includes(kw))) score += 5;
+          if (catLower.includes(tok)) score += 4;
+          if (titleLower.includes(tok)) score += 3;
+          if (summaryLower.includes(tok)) score += 2;
+          if (ingText.includes(tok)) score += 1;
+        });
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestRecipe = recipe;
+        }
+      });
+
+      return bestRecipe;
+    }
+
+    // Robust JSON Parser & Validator agar tidak pernah crash saat parsing respons AI
+    function parseAndValidateRecipeJSON(rawText) {
+      if (!rawText || typeof rawText !== 'string') {
+        throw new Error('Respons AI kosong.');
+      }
+
+      // 1. Bersihkan markdown code fence (```json ... ```)
+      let cleaned = rawText.replace(/```(?:json)?/gi, '').replace(/```/g, '').trim();
+
+      // 2. Ekstrak blok JSON dari kurung kurawal pertama sampai terakhir
+      const firstBrace = cleaned.indexOf('{');
+      const lastBrace = cleaned.lastIndexOf('}');
+      if (firstBrace === -1 || lastBrace === -1 || lastBrace <= firstBrace) {
+        throw new Error('Format JSON tidak ditemukan dalam respons AI.');
+      }
+      cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+
+      const parsed = JSON.parse(cleaned);
+
+      // 3. Validasi & normalisasi properti wajib
+      const defaultPhases = [
+        'Persiapan Bahan',
+        'Pemrosesan',
+        'Ekstraksi',
+        'Pendinginan & Madu',
+        'Siap Dikonsumsi'
+      ];
+
+      const rawSteps = Array.isArray(parsed.flowchartSteps) && parsed.flowchartSteps.length > 0
+        ? parsed.flowchartSteps
+        : [];
+
+      if (!parsed.title || rawSteps.length === 0) {
+        throw new Error('Struktur resep AI tidak lengkap.');
+      }
+
+      const normalizedSteps = rawSteps.slice(0, 5).map((s, idx) => ({
+        phase: Number(s.phase) >= 1 && Number(s.phase) <= 5 ? Number(s.phase) : idx + 1,
+        phaseLabel: s.phaseLabel || defaultPhases[idx] || `Tahap ${idx + 1}`,
+        title: s.title || `Langkah ${idx + 1}`,
+        shortDesc: s.shortDesc || s.detailDesc || 'Ikuti petunjuk pada tahap ini.',
+        detailDesc: s.detailDesc || s.shortDesc || 'Ikuti petunjuk dengan teliti.',
+        durationMinutes: Number.isFinite(Number(s.durationMinutes)) ? Math.max(0, Math.round(Number(s.durationMinutes))) : 0,
+        tip: s.tip || ''
+      }));
+
+      const normalizedIngredients = Array.isArray(parsed.ingredients) && parsed.ingredients.length > 0
+        ? parsed.ingredients.map(i => ({
+            name: i.name || 'Bahan Herbal',
+            amount: i.amount || 'Secukupnya',
+            note: i.note || ''
+          }))
+        : [{ name: 'Bahan herbal sesuai anjuran', amount: 'Secukupnya', note: '' }];
+
+      return {
+        title: String(parsed.title),
+        reference: String(parsed.reference || 'Inspirasi JSR & Herbal Nusantara'),
+        category: String(parsed.category || 'Herbal Alami'),
+        prepTime: String(parsed.prepTime || '15 Menit'),
+        difficulty: String(parsed.difficulty || 'Mudah'),
+        emoji: String(parsed.emoji || '🌿'),
+        summary: String(parsed.summary || 'Ramuan herbal alami yang diracik khusus sesuai keluhan Anda.'),
+        whyItWorks: String(parsed.whyItWorks || 'Sinergi bahan rimpang dan rempah alami membantu mendukung pemulihan tubuh secara menyeluruh.'),
+        ingredients: normalizedIngredients,
+        flowchartSteps: normalizedSteps,
+        consumptionRules: String(parsed.consumptionRules || 'Diminum 1 kali sehari selagi hangat.'),
+        safetyNotes: String(parsed.safetyNotes || 'Konsultasikan dengan dokter jika sedang hamil, menyusui, atau mengonsumsi obat rutin.')
+      };
+    }
+
+    // Fetch dengan Auto-Retry (maks 2x) + Model Fallback Otomatis
+    async function fetchGeminiWithModelFallback(apiKey, preferredModel, payload) {
+      const candidateModels = [
+        preferredModel,
+        'gemini-2.5-flash',
+        'gemini-2.0-flash',
+        'gemini-3-flash-preview'
+      ].filter((m, idx, arr) => m && arr.indexOf(m) === idx);
+
+      let lastError = new Error('Gagal menghubungi server AI.');
+
+      for (const model of candidateModels) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        let delay = 800;
+
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const response = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+
+            if (response.ok) {
+              return await response.json();
+            }
+
+            lastError = new Error(`HTTP ${response.status} (${model})`);
+
+            // Jika API Key invalid/unauthorized (400/401/403), langsung hentikan tanpa buang waktu retry
+            if (response.status === 400 || response.status === 401 || response.status === 403) {
+              throw lastError;
+            }
+
+            // Jika 404 (model tidak tersedia), langsung pindah ke model fallback berikutnya
+            if (response.status === 404) {
+              break;
+            }
+
+            // Jika 429 atau 503/5xx, retry singkat lalu pindah model fallback jika masih gagal
+            if ((response.status === 429 || response.status >= 500) && attempt < 1) {
+              await new Promise(res => setTimeout(res, delay));
+              delay *= 2;
+              continue;
+            }
+            break;
+          } catch (err) {
+            lastError = err;
+            if (err.message && (err.message.includes('HTTP 400') || err.message.includes('HTTP 401') || err.message.includes('HTTP 403'))) {
+              throw err;
+            }
+            if (attempt < 1) {
+              await new Promise(res => setTimeout(res, delay));
+              delay *= 2;
+            }
+          }
+        }
+      }
+
+      throw lastError;
+    }
+
+    async function consultAI(complaintText) {
+      state.lastConsultQuery = complaintText;
+
+      const loadingEl = document.getElementById('ai-loading-state');
+      const errorEl = document.getElementById('ai-error-state');
+      const submitBtn = document.getElementById('btn-consult-submit');
+
+      errorEl.classList.add('hidden');
+      loadingEl.classList.remove('hidden');
+      submitBtn.disabled = true;
+      submitBtn.classList.add('opacity-70', 'cursor-not-allowed');
+
+      loadingEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      // Gunakan API Key dari localStorage jika tersedia; jika kosong tetap dukung mode preview bawaan ("")
+      const apiKey = state.apiKey || "";
+      const preferredModel = state.apiKey ? (state.aiModel || 'gemini-2.5-flash') : 'gemini-3-flash-preview';
+
+      const systemPrompt = `Anda adalah pakar herbal alami Indonesia yang bijak, teliti, dan berpedoman pada referensi terpercaya seperti Jurus Sehat Rasulullah (JSR dr. Zaidul Akbar), Jamu Tradisional Nusantara, dan literatur fitoterapi yang aman.
+Tugas Anda adalah meracik SATU resep herbal alami yang sangat terperinci, aman, dan praktis berdasarkan keluhan pasien dalam Bahasa Indonesia.
+Wajib menyertakan 5 tahap flowchart berurutan:
+- phase 1: Persiapan Bahan
+- phase 2: Pemrosesan (iris/geprek/parut)
+- phase 3: Ekstraksi (seduh/rebus api kecil)
+- phase 4: Pendinginan & Madu/Pelengkap
+- phase 5: Siap Dikonsumsi
+Jelaskan secara edukatif (misal suhu air, mengapa tidak mendidih bergolak, kapan madu masuk). Berikan durationMinutes berupa angka bulat (misal 5 atau 10) jika langkah memerlukan waktu tunggu/rebus/seduh, atau 0 jika tidak perlu timer.`;
+
+      const payload = {
+        contents: [{
+          parts: [{ text: `Keluhan pasien: "${complaintText}". Buatkan resep herbal alami terbaik lengkap dengan flowchart 5 tahap.` }]
+        }],
+        systemInstruction: {
+          parts: [{ text: systemPrompt }]
+        },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              title: { type: "STRING" },
+              reference: { type: "STRING" },
+              category: { type: "STRING" },
+              prepTime: { type: "STRING" },
+              difficulty: { type: "STRING" },
+              emoji: { type: "STRING" },
+              summary: { type: "STRING" },
+              whyItWorks: { type: "STRING" },
+              ingredients: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    name: { type: "STRING" },
+                    amount: { type: "STRING" },
+                    note: { type: "STRING" }
+                  },
+                  required: ["name", "amount"]
+                }
+              },
+              flowchartSteps: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    phase: { type: "INTEGER" },
+                    phaseLabel: { type: "STRING" },
+                    title: { type: "STRING" },
+                    shortDesc: { type: "STRING" },
+                    detailDesc: { type: "STRING" },
+                    durationMinutes: { type: "INTEGER" },
+                    tip: { type: "STRING" }
+                  },
+                  required: ["phase", "phaseLabel", "title", "shortDesc", "detailDesc", "durationMinutes"]
+                }
+              },
+              consumptionRules: { type: "STRING" },
+              safetyNotes: { type: "STRING" }
+            },
+            required: [
+              "title", "reference", "category", "prepTime", "difficulty",
+              "summary", "whyItWorks", "ingredients", "flowchartSteps",
+              "consumptionRules", "safetyNotes"
+            ]
+          }
+        }
+      };
+
+      try {
+        const result = await fetchGeminiWithModelFallback(apiKey, preferredModel, payload);
+        const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        const validated = parseAndValidateRecipeJSON(rawText);
+
+        const aiRecipe = {
+          ...validated,
+          id: `ai-${Date.now()}`,
+          isAI: true,
+          isLocalFallback: false
+        };
+
+        state.aiGeneratedRecipes[aiRecipe.id] = aiRecipe;
+        saveStorage();
+
+        loadingEl.classList.add('hidden');
+        showToast('Resep herbal khusus berhasil diracik oleh AI!');
+        openRecipeDetail(aiRecipe);
+      } catch (err) {
+        // SMART FALLBACK LOKAL: Jangan berhenti di pesan error!
+        loadingEl.classList.add('hidden');
+        const matched = findBestLocalRecipe(complaintText);
+        const fallbackReason = !state.apiKey
+          ? `Resep terbaik untuk "${complaintText}" dipilih otomatis dari 14 resep terkurasi lokal (API Key belum diisi).`
+          : `Layanan AI sedang sibuk/offline, jadi kami langsung pilihkan resep paling cocok untuk "${complaintText}" dari database lokal.`;
+
+        const fallbackRecipe = {
+          ...matched,
+          isLocalFallback: true,
+          fallbackReason
+        };
+
+        showToast('Menampilkan resep terbaik via Mode Cerdas Lokal!', 'warning');
+        openRecipeDetail(fallbackRecipe);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+      }
+    }
+
+    // =========================================================================
+    // 9. INITIALIZATION & EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadStorage();
+      updateApiStatusUI();
+      renderSymptomChips();
+      renderHomeFeatured();
+      updateFavoriteBadges();
+      switchTab('home');
+
+      // Tutup modal settings jika klik di area backdrop gelap
+      document.getElementById('settings-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'settings-modal') closeSettingsModal();
+      });
+
+      // Consultation form submit
+      document.getElementById('consult-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = document.getElementById('complaint-input').value.trim();
+        if (!val) return;
+        consultAI(val);
+      });
+
+      // Catalog search input
+      document.getElementById('catalog-search').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderCatalog();
+      });
+
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
