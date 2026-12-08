@@ -471,7 +471,28 @@
       <div class="rounded-2xl bg-slate-100/90 border border-slate-200 p-4 sm:p-5 flex items-start gap-3 text-xs text-slate-600 leading-relaxed print-break-avoid">
         <i data-lucide="shield-alert" class="w-5 h-5 text-slate-500 shrink-0 mt-0.5"></i>
         <div>
-        <button onclick="switchTab('catalog')" class="px-5 py-2.5 rounded-xl bg-botanical-primary text-white text-sm font-bold hover:bg-botanical-primaryLight">
+          <strong class="text-slate-800 block mb-0.5">Disclaimer Medis &amp; Penggunaan Herbal</strong>
+          Informasi resep dan khasanah herbal pada HerbaFlow disusun untuk tujuan edukasi kesehatan alami berdasarkan referensi terpercaya (JSR dr. Zaidul Akbar, FROTI Kemenkes RI, BPOM RI, Thibbun Nabawi, &amp; WHO Monographs). Ramuan ini tidak menggantikan diagnosis, perawatan, atau obat resep dokter. Konsultasikan dengan tenaga medis bila Anda sedang hamil, menyusui, mengonsumsi obat rutin, atau mengalami gejala berat/darurat.
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: RESEP FAVORIT ==================== -->
+    <section id="view-favorites" class="view-section hidden space-y-6">
+      <div>
+        <h1 class="font-serif text-2xl sm:text-3xl font-extrabold text-botanical-primary">Resep Favorit Tersimpan</h1>
+        <p class="text-sm text-botanical-muted mt-1">Koleksi resep herbal &amp; racikan sinergi pilihan Anda yang tersimpan aman di perangkat ini.</p>
+      </div>
+
+      <div id="favorites-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+      <div id="favorites-empty" class="hidden text-center py-14 bg-white rounded-3xl border border-emerald-900/10 shadow-soft px-6">
+        <div class="w-16 h-16 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center mx-auto mb-3 border border-rose-100">
+          <i data-lucide="heart" class="w-8 h-8"></i>
+        </div>
+        <h3 class="font-extrabold text-botanical-primary text-lg">Belum Ada Resep Favorit</h3>
+        <p class="text-sm text-botanical-muted mt-1 mb-5 max-w-md mx-auto">Simpan resep herbal yang sering Anda gunakan agar mudah dibuka kembali kapan saja secara offline.</p>
+        <button onclick="switchTab('catalog')" class="px-5 py-2.5 rounded-xl bg-botanical-primary text-white text-sm font-bold hover:bg-botanical-primaryLight transition-colors">
           Jelajahi 40 Resep
         </button>
       </div>
@@ -520,6 +541,14 @@
         <i data-lucide="sprout" class="w-5 h-5 mb-0.5"></i>
         <span class="text-[10px] font-bold">Khasanah</span>
       </button>
+      <button id="nav-mobile-favorites" onclick="switchTab('favorites')" class="nav-btn-mobile relative flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors">
+        <i data-lucide="heart" class="w-5 h-5 mb-0.5"></i>
+        <span class="text-[10px] font-bold">Favorit</span>
+        <span id="fav-badge-mobile" class="hidden absolute top-1 right-2.5 px-1.5 py-0.2 text-[9px] font-extrabold bg-botanical-turmeric text-white rounded-full">0</span>
+      </button>
+    </div>
+  </nav>
+
   <!-- ==================== BOTANICAL IMAGE LIGHTBOX MODAL ==================== -->
   <div id="herb-lightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-3 sm:p-6 no-print" onclick="handleLightboxBackdropClick(event)">
     <div class="relative w-full max-w-4xl max-h-[92vh] bg-white rounded-3xl overflow-hidden shadow-2xl flex flex-col lg:flex-row" onclick="event.stopPropagation()">
@@ -573,6 +602,37 @@
           <span id="lightbox-wujud-badge" class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[11px] font-extrabold border border-amber-200"></span>
           <span id="lightbox-counter" class="text-[11px] font-bold text-botanical-muted"></span>
         </div>
+
+        <div>
+          <h3 id="lightbox-title" class="font-serif text-xl sm:text-2xl font-extrabold text-botanical-primary leading-tight"></h3>
+          <p id="lightbox-latin" class="text-xs italic text-botanical-muted mt-0.5"></p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-botanical-sageSoft/70 border border-emerald-200/70 text-xs text-gray-700 leading-relaxed">
+          <strong class="text-botanical-primary block mb-0.5">Ciri Fisik Asli:</strong>
+          <span id="lightbox-ciri"></span>
+        </div>
+
+        <div class="space-y-2 text-xs text-gray-700 leading-relaxed">
+          <div><strong class="text-botanical-primary">Senyawa Aktif:</strong> <span id="lightbox-active"></span></div>
+          <div><strong class="text-botanical-primary">Khasiat Utama:</strong> <span id="lightbox-benefits"></span></div>
+          <div><strong class="text-botanical-primary">Takaran Umum:</strong> <span id="lightbox-dose"></span></div>
+          <div><strong class="text-botanical-primary">Referensi:</strong> <span id="lightbox-ref" class="font-semibold text-botanical-primaryLight"></span></div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200/80 text-xs text-amber-900 leading-relaxed">
+          <strong class="block mb-0.5">Catatan Keamanan:</strong>
+          <span id="lightbox-safety"></span>
+        </div>
+
+        <button id="lightbox-add-lab-btn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-botanical-primary hover:bg-botanical-primaryLight text-white font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2 shadow-soft">
+          <i data-lucide="flask-conical" class="w-4 h-4"></i>
+          Tambahkan ke Lab Racik Mandiri
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== FLOATING PWA INSTALL BANNER ==================== -->
   <div id="pwa-floating-banner" class="fixed bottom-20 lg:bottom-5 right-4 left-4 sm:left-auto sm:max-w-sm z-40 hidden no-print">
     <div class="rounded-2xl bg-gradient-to-r from-[#14532d] to-botanical-primaryLight text-white p-4 shadow-2xl border border-white/15 flex items-center gap-3">
@@ -2201,12 +2261,6 @@
       } catch (e) {}
     }
 
-    function saveWikiImgCache() {
-      try {
-        localStorage.setItem('herbaflow_v2_wiki_img_cache', JSON.stringify(state.wikiImgCache));
-      } catch (e) {}
-    }
-
     function saveStorage() {
       try {
         localStorage.setItem('herbaflow_v2_favorites', JSON.stringify(state.favorites));
@@ -3292,8 +3346,224 @@
       if (set.has(idx)) set.delete(idx); else set.add(idx);
       if (state.currentRecipe && state.currentRecipe.id === recipeId) {
         renderRecipeDetail(state.currentRecipe);
-        lucide.createIcons();
+        safeCreateIcons();
       }
+    }
+
+    // =========================================================================
+    // 8. TIMER SEDUH, FAVORIT, SALIN WA, TOAST & UTILITAS
+    // =========================================================================
+    function safeCreateIcons() {
+      try {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      } catch (e) {}
+    }
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatTime(totalSeconds) {
+      const s = Math.max(0, Math.floor(totalSeconds));
+      const m = Math.floor(s / 60);
+      const sec = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+    }
+
+    function playGentleChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = [523.25, 659.25, 783.99];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.18);
+          gain.gain.exponentialRampToValueAtTime(0.15, ctx.currentTime + i * 0.18 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.18 + 0.5);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.18);
+          osc.stop(ctx.currentTime + i * 0.18 + 0.55);
+        });
+      } catch (e) {}
+    }
+
+    function stopAnyActiveTimer() {
+      if (state.activeTimer && state.activeTimer.intervalId) {
+        clearInterval(state.activeTimer.intervalId);
+      }
+      state.activeTimer = null;
+    }
+
+    function toggleStepTimer(stepIdx, durationMinutes) {
+      const display = document.getElementById(`timer-display-${stepIdx}`);
+      const btn = document.getElementById(`timer-btn-start-${stepIdx}`);
+      if (!display || !btn) return;
+
+      // If same timer is running -> pause
+      if (state.activeTimer && state.activeTimer.stepIdx === stepIdx && state.activeTimer.running) {
+        clearInterval(state.activeTimer.intervalId);
+        state.activeTimer.running = false;
+        btn.innerHTML = '<i data-lucide="play" class="w-3.5 h-3.5"></i> Lanjut';
+        safeCreateIcons();
+        return;
+      }
+
+      let remaining = durationMinutes * 60;
+      if (state.activeTimer && state.activeTimer.stepIdx === stepIdx && !state.activeTimer.running && state.activeTimer.remaining > 0) {
+        remaining = state.activeTimer.remaining;
+      } else {
+        stopAnyActiveTimer();
+      }
+
+      btn.innerHTML = '<i data-lucide="pause" class="w-3.5 h-3.5"></i> Jeda';
+      safeCreateIcons();
+
+      const intervalId = setInterval(() => {
+        remaining -= 1;
+        if (state.activeTimer) state.activeTimer.remaining = remaining;
+        const disp = document.getElementById(`timer-display-${stepIdx}`);
+        if (disp) disp.textContent = formatTime(remaining);
+
+        if (remaining <= 0) {
+          clearInterval(intervalId);
+          state.activeTimer = null;
+          playGentleChime();
+          const b = document.getElementById(`timer-btn-start-${stepIdx}`);
+          if (b) {
+            b.innerHTML = '<i data-lucide="play" class="w-3.5 h-3.5"></i> Mulai';
+            safeCreateIcons();
+          }
+          showToast(`Timer Tahap ${stepIdx + 1} selesai! Lanjutkan ke tahap berikutnya.`);
+        }
+      }, 1000);
+
+      state.activeTimer = { stepIdx, remaining, running: true, intervalId };
+    }
+
+    function resetStepTimer(stepIdx, durationMinutes) {
+      if (state.activeTimer && state.activeTimer.stepIdx === stepIdx) {
+        stopAnyActiveTimer();
+      }
+      const display = document.getElementById(`timer-display-${stepIdx}`);
+      const btn = document.getElementById(`timer-btn-start-${stepIdx}`);
+      if (display) display.textContent = formatTime(durationMinutes * 60);
+      if (btn) {
+        btn.innerHTML = '<i data-lucide="play" class="w-3.5 h-3.5"></i> Mulai';
+        safeCreateIcons();
+      }
+    }
+
+    function updateDetailFavButton(isFav) {
+      const btn = document.getElementById('detail-btn-fav');
+      const txt = document.getElementById('detail-fav-text');
+      if (!btn || !txt) return;
+      if (isFav) {
+        btn.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-600');
+        btn.classList.remove('bg-white', 'text-botanical-ink');
+        txt.textContent = 'Tersimpan';
+      } else {
+        btn.classList.remove('bg-rose-50', 'border-rose-200', 'text-rose-600');
+        btn.classList.add('bg-white', 'text-botanical-ink');
+        txt.textContent = 'Simpan';
+      }
+    }
+
+    function updateFavoriteBadges() {
+      const count = state.favorites.length;
+      const dBadge = document.getElementById('fav-badge-desktop');
+      const mBadge = document.getElementById('fav-badge-mobile');
+      [dBadge, mBadge].forEach(b => {
+        if (!b) return;
+        if (count > 0) {
+          b.textContent = String(count);
+          b.classList.remove('hidden');
+        } else {
+          b.classList.add('hidden');
+        }
+      });
+    }
+
+    function toggleFavoriteCurrent() {
+      if (!state.currentRecipe) return;
+      const id = state.currentRecipe.id;
+      const idx = state.favorites.indexOf(id);
+      if (idx > -1) {
+        state.favorites.splice(idx, 1);
+        updateDetailFavButton(false);
+        showToast('Resep dihapus dari Favorit.');
+      } else {
+        state.favorites.push(id);
+        updateDetailFavButton(true);
+        showToast('Resep disimpan ke Favorit!');
+      }
+      saveStorage();
+      updateFavoriteBadges();
+      renderHomeFeatured();
+      safeCreateIcons();
+    }
+
+    function copyCurrentRecipe() {
+      if (!state.currentRecipe) return;
+      const r = state.currentRecipe;
+      const lines = [
+        `🌿 *${r.title}*`,
+        `📚 Referensi: ${r.reference}`,
+        `⏱️ Estimasi: ${r.prepTime}`,
+        ``,
+        `*Bahan & Takaran:*`,
+        ...r.ingredients.map(i => `• ${i.name} (${i.amount})${i.note ? ' — ' + i.note : ''}`),
+        ``,
+        `*Alur Pembuatan (5 Tahap):*`,
+        ...r.flowchartSteps.map((s, idx) => `${idx + 1}. *${s.title}*: ${s.detailDesc}`),
+        ``,
+        `*Aturan Konsumsi:* ${r.consumptionRules}`,
+        `*Catatan Keamanan:* ${r.safetyNotes}`,
+        ``,
+        `_Dibagikan dari HerbaFlow by @Mas_Irkham_`
+      ];
+      const text = lines.join('\n');
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Resep berhasil disalin! Siap ditempel ke WhatsApp.');
+      } catch (e) {
+        showToast('Gagal menyalin resep. Coba gunakan tombol Cetak/PDF.', 'warning');
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      const colorClass = type === 'warning'
+        ? 'bg-amber-600 text-white'
+        : 'bg-botanical-primary text-white';
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-bold flex items-center gap-2 border border-white/15 transition-all duration-300 ${colorClass}`;
+      el.innerHTML = `<span>${type === 'warning' ? '⚠️' : '✅'}</span><span>${escapeHTML(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
     }
 
     // =========================================================================
@@ -3496,28 +3766,38 @@
     // 10. INITIALIZATION
     // =========================================================================
     document.addEventListener('DOMContentLoaded', () => {
-      loadStorage();
-      initPwaSupport();
-      renderSymptomChips();
-      renderHomeFeatured();
-      updateFavoriteBadges();
-      switchTab('home');
+      try { loadStorage(); } catch (e) { console.warn(e); }
+      try { initPwaSupport(); } catch (e) { console.warn(e); }
+      try { renderSymptomChips(); } catch (e) { console.warn(e); }
+      try { renderHomeFeatured(); } catch (e) { console.warn(e); }
+      try { updateFavoriteBadges(); } catch (e) { console.warn(e); }
+      try { switchTab('home'); } catch (e) { console.warn(e); }
 
-      document.getElementById('consult-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const val = document.getElementById('complaint-input').value.trim();
-        if (val) analyzeComplaint(val);
-      });
+      const consultForm = document.getElementById('consult-form');
+      if (consultForm) {
+        consultForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const inputEl = document.getElementById('complaint-input');
+          const val = inputEl ? inputEl.value.trim() : '';
+          if (val) analyzeComplaint(val);
+        });
+      }
 
-      document.getElementById('catalog-search').addEventListener('input', (e) => {
-        state.searchQuery = e.target.value;
-        renderCatalog();
-      });
+      const catalogSearch = document.getElementById('catalog-search');
+      if (catalogSearch) {
+        catalogSearch.addEventListener('input', (e) => {
+          state.searchQuery = e.target.value;
+          renderCatalog();
+        });
+      }
 
-      document.getElementById('herbs-search').addEventListener('input', (e) => {
-        state.herbsSearchQuery = e.target.value;
-        renderHerbs();
-      });
+      const herbsSearch = document.getElementById('herbs-search');
+      if (herbsSearch) {
+        herbsSearch.addEventListener('input', (e) => {
+          state.herbsSearchQuery = e.target.value;
+          renderHerbs();
+        });
+      }
 
       // Keyboard navigation for Lightbox (ESC, Left, Right)
       document.addEventListener('keydown', (e) => {
@@ -3528,7 +3808,7 @@
         if (e.key === 'ArrowRight') navigateLightbox(1);
       });
 
-      lucide.createIcons();
+      safeCreateIcons();
     });
   </script>
 </body>
