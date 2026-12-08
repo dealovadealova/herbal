@@ -412,16 +412,27 @@
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <h1 class="font-serif text-2xl sm:text-3xl font-extrabold text-botanical-primary">Khasanah Herbal (32 Materia Medica)</h1>
-          <p class="text-sm text-botanical-muted mt-1">Dilengkapi foto asli botanis (klik foto untuk memperbesar), ciri fisik, senyawa aktif, referensi resmi, dan peringatan keamanan.</p>
+          <p class="text-sm text-botanical-muted mt-1">Dilengkapi foto asli botanis sesuai bagian fisik yang dipakai (klik foto untuk memperbesar), ciri fisik, senyawa aktif, referensi resmi, dan peringatan keamanan.</p>
         </div>
-        <div class="relative w-full md:w-80">
-          <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-          <input
-            id="herbs-search"
-            type="text"
-            placeholder="Cari bahan (kunyit, binahong, tempuyung)..."
-            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-emerald-900/15 text-sm focus:outline-none focus:ring-2 focus:ring-botanical-primaryLight/30 focus:border-botanical-primaryLight shadow-soft"
-          />
+        <div class="flex items-center gap-2 w-full md:w-auto">
+          <div class="relative flex-1 md:w-72">
+            <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input
+              id="herbs-search"
+              type="text"
+              placeholder="Cari bahan (kunyit, binahong, tempuyung)..."
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-emerald-900/15 text-sm focus:outline-none focus:ring-2 focus:ring-botanical-primaryLight/30 focus:border-botanical-primaryLight shadow-soft"
+            />
+          </div>
+          <button
+            type="button"
+            onclick="refreshBotanicalPhotos()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white hover:bg-botanical-sageSoft text-botanical-primary text-xs font-bold border border-emerald-900/15 shadow-soft transition-colors shrink-0"
+            title="Hapus cache foto dan muat ulang foto bagian fisik asli"
+          >
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-botanical-primaryLight"></i>
+            <span class="hidden sm:inline">Segarkan Foto</span>
+          </button>
         </div>
       </div>
 
@@ -699,41 +710,41 @@
   <!-- ==================== APPLICATION SCRIPT (100% ZERO-API) ==================== -->
   <script>
     // =========================================================================
-    // 1. KHASANAH HERBAL (32 MATERIA MEDICA TERPERCAYA + WIKIMEDIA COMMONS SPECIFIC PART)
+    // 1. KHASANAH HERBAL (32 MATERIA MEDICA TERPERCAYA + STRICT PART-MATCHING)
     // =========================================================================
     const MATERIA_MEDICA = [
-      { id: "jahe", name: "Jahe (Emprit / Merah)", latin: "Zingiber officinale", part: "Rimpang", wujudLabel: "Rimpang Segar", imgQuery: "Zingiber officinale rhizome fresh ginger root", wikiTitle: "Ginger", wikiId: "Jahe", emoji: "🫚", ciriFisik: "Rimpang berbuku-buku, kulit cokelat muda hingga kemerahan (jahe merah), daging kuning pucat berserat dengan aroma pedas hangat khas.", active: "Gingerol, Shogaol, Zingeron", benefits: "Menghangatkan tubuh, anti-mual, anti-inflamasi sendi, melegakan pernapasan, pelancar sirkulasi darah.", defaultDose: "1–2 ruas jari (iris tipis/geprek)", ref: "FROTI Kemenkes RI & WHO Monographs", safety: "Hati-hati pada penderita gangguan pembekuan darah atau konsumsi obat pengencer darah dosis tinggi.", tags: ["pencernaan","pernapasan","sendi","imun","kembung","batuk","pegal"] },
-      { id: "kunyit", name: "Kunyit Segar", latin: "Curcuma longa", part: "Rimpang", wujudLabel: "Rimpang Segar", imgQuery: "Curcuma longa rhizome cut turmeric root", wikiTitle: "Turmeric", wikiId: "Kunyit", emoji: "🧡", ciriFisik: "Rimpang silindris bercabang, kulit cokelat kekuningan, daging bagian dalam berwarna oranye terang pekat yang meninggalkan warna kuning di jari.", active: "Kurkumin, Demetoksikurkumin", benefits: "Anti-radang kuat, melindungi mukosa lambung, membantu fungsi liver, meredakan nyeri haid & jerawat.", defaultDose: "1 ruas jari (iris tipis/parut)", ref: "JSR dr. Zaidul Akbar & BPOM RI", safety: "Hindari dosis tinggi pada ibu hamil trimester awal dan penderita penyumbatan saluran empedu.", tags: ["lambung","maag","liver","haid","kulit","imun","detoks"] },
-      { id: "temulawak", name: "Temulawak", latin: "Curcuma zanthorrhiza", part: "Rimpang", wujudLabel: "Rimpang Segar", imgQuery: "Curcuma zanthorrhiza rhizome temulawak", wikiTitle: "Curcuma_zanthorrhiza", wikiId: "Temulawak", emoji: "🌱", ciriFisik: "Rimpang berukuran besar dan gemuk dibanding kunyit, kulit kuning kecokelatan, daging kuning pucat hingga oranye lembut dengan aroma tajam agak pahit.", active: "Xanthorrhizol, Kurkuminoid", benefits: "Hepatoprotektor (pelindung organ hati/fatty liver), meredakan maag kronis, penambah nafsu makan & stamina.", defaultDose: "1–2 ruas jari (iris tipis)", ref: "FROTI Kemenkes RI & BPOM RI", safety: "Tidak dianjurkan bagi penderita batu empedu berat dengan sumbatan saluran empedu.", tags: ["liver","maag","lambung","stamina","imun","demam"] },
-      { id: "lengkuas", name: "Lengkuas Muda", latin: "Alpinia galanga", part: "Rimpang", wujudLabel: "Rimpang Segar", imgQuery: "Alpinia galanga rhizome galangal root", wikiTitle: "Galangal", wikiId: "Lengkuas", emoji: "🌿", ciriFisik: "Rimpang beruas-ruas jelas dengan sisik tipis, kulit kemerahan/putih kekuningan, daging putih keras berserat kasar dengan aroma segar pedas ringan.", active: "Galangin, Kaempferol, Sineol", benefits: "Anti-jamur, antioksidan tinggi, mendukung detoksifikasi pencernaan dan memperkuat imunitas.", defaultDose: "1/2 ruas jari (iris tipis)", ref: "JSR dr. Zaidul Akbar", safety: "Aman dalam takaran kuliner/seduhan; kurangi jika lambung sangat sensitif terhadap rasa pedas.", tags: ["detoks","imun","pencernaan","hormon"] },
-      { id: "kencur", name: "Kencur", latin: "Kaempferia galanga", part: "Rimpang", wujudLabel: "Rimpang Segar", imgQuery: "Kaempferia galanga rhizome kencur", wikiTitle: "Kaempferia_galanga", wikiId: "Kencur", emoji: "🪴", ciriFisik: "Rimpang kecil bulat pendek bergerombol, kulit cokelat gelap mengilap, daging putih bersih renyah dengan aroma harum khas jamu yang sangat kuat.", active: "Etil p-metoksisinamat (EPMS)", benefits: "Meredakan batuk kering, radang tenggorokan, pegal linu otot, dan menambah kesegaran tubuh.", defaultDose: "2 ruas jari (cuci bersih, memarkan/parut)", ref: "FROTI Kemenkes RI & Jamu Nusantara", safety: "Sangat aman untuk konsumsi harian dalam takaran wajar.", tags: ["batuk","tenggorokan","pegal","otot","stamina"] },
-      { id: "serai", name: "Batang Serai (Sereh)", latin: "Cymbopogon citratus", part: "Rempah/Lainnya", wujudLabel: "Batang Segar", imgQuery: "Cymbopogon citratus stalks lemongrass fresh", wikiTitle: "Cymbopogon_citratus", wikiId: "Serai_dapur", emoji: "🌾", ciriFisik: "Batang semu berumpun seperti rumput besar, pangkal putih kehijauan padat berlapis, daun panjang pipih beraroma lemon segar saat diremas.", active: "Sitral, Sitronela, Geraniol", benefits: "Menurunkan kolesterol & asam urat, meredakan nyeri sendi, menenangkan saraf, dan meredakan sakit kepala.", defaultDose: "1–2 batang (ambil bagian putih, geprek)", ref: "JSR dr. Zaidul Akbar & FROTI Kemenkes RI", safety: "Ibu hamil sebaiknya mengonsumsi dalam jumlah wajar (tidak berlebihan).", tags: ["kolesterol","asam urat","sendi","migrain","detoks","imun"] },
-      { id: "daun_salam", name: "Daun Salam", latin: "Syzygium polyanthum", part: "Daun", wujudLabel: "Daun", imgQuery: "Syzygium polyanthum leaves daun salam", wikiTitle: "Syzygium_polyanthum", wikiId: "Salam_(tumbuhan)", emoji: "🍃", ciriFisik: "Daun lonjong meruncing, permukaan atas hijau tua licin mengilap, tulang daun menyirip jelas, beraroma harum khas masakan Nusantara saat diremas.", active: "Flavonoid, Tanin, Eugenol", benefits: "Membantu menurunkan kolesterol LDL dan meluruhkan penumpukan kristal asam urat melalui urin.", defaultDose: "5–7 lembar (cuci bersih, robek kasar)", ref: "FROTI Kemenkes RI & BPOM RI", safety: "Dapat menurunkan gula darah dan tensi; hati-hati bagi penderita darah rendah (hipotensi).", tags: ["kolesterol","asam urat","sendi","diabetes"] },
-      { id: "daun_kelor", name: "Daun Kelor", latin: "Moringa oleifera", part: "Daun", wujudLabel: "Daun", imgQuery: "Moringa oleifera leaves fresh", wikiTitle: "Moringa_oleifera", wikiId: "Kelor", emoji: "🥦", ciriFisik: "Daun majemuk menyirip kecil-kecil berbentuk bulat telur, warna hijau segar, tumbuh berpasangan rapi pada tangkai tipis yang lentur.", active: "Quercetin, Asam Klorogenat, Zat Besi, Vit C", benefits: "Superfood kaya mikronutrisi untuk mengatasi kelelahan kronis, anemia ringan, dan menjaga daya tahan tubuh.", defaultDose: "1 genggam daun segar / 1 sdt bubuk", ref: "WHO Monographs & FROTI Kemenkes RI", safety: "Hindari penggunaan akar/kulit batang kelor pada ibu hamil (hanya gunakan daunnya).", tags: ["stamina","anemia","imun","nutrisi","lelah"] },
-      { id: "rosella", name: "Bunga Rosella", latin: "Hibiscus sabdariffa", part: "Bunga", wujudLabel: "Kelopak Bunga", imgQuery: "Hibiscus sabdariffa dried calyx roselle", wikiTitle: "Roselle_(plant)", wikiId: "Rosela", emoji: "🌺", ciriFisik: "Kelopak bunga tebal berdaging berwarna merah marun gelap keunguan, terasa asam segar, menghasilkan seduhan berwarna merah ruby cerah.", active: "Antosianin, Vitamin C, Asam Hibiscus", benefits: "Membantu menurunkan tekanan darah tinggi (hipertensi), kaya antioksidan, dan menyegarkan tubuh.", defaultDose: "3–5 kelopak kering", ref: "BPOM RI & WHO Monographs", safety: "Hati-hati bagi penderita maag sensitif terhadap rasa asam dan penderita darah rendah.", tags: ["darah tinggi","hipertensi","kolesterol","antioksidan"] },
-      { id: "bunga_telang", name: "Bunga Telang", latin: "Clitoria ternatea", part: "Bunga", wujudLabel: "Bunga", imgQuery: "Clitoria ternatea blue flower", wikiTitle: "Clitoria_ternatea", wikiId: "Kembang_telang", emoji: "🦋", ciriFisik: "Bunga tanaman merambat berbentuk corong mirip kupu-kupu berwarna biru indigo pekat dengan corak putih/kuning di bagian tengah.", active: "Ternatin (Antosianin), Flavonoid", benefits: "Antioksidan tinggi untuk relaksasi stres/cemas, kesehatan mata, detoks darah, dan kesehatan kulit.", defaultDose: "7–10 kuntum", ref: "Herbal Nusantara & Jurnal Fitoterapi", safety: "Sangat aman dalam takaran teh/seduhan harian.", tags: ["stres","cemas","tidur","kulit","jerawat","mata"] },
-      { id: "habbatussauda", name: "Habbatussauda (Jintan Hitam)", latin: "Nigella sativa", part: "Biji & Buah", wujudLabel: "Biji Kering", imgQuery: "Nigella sativa seeds black cumin", wikiTitle: "Nigella_sativa", wikiId: "Jintan_hitam", emoji: "🖤", ciriFisik: "Biji kecil berukuran 2–3 mm berbentuk segitiga pipih berwarna hitam pekat, tekstur sedikit kasar, aroma pedas gurih khas saat digerus.", active: "Thymoquinone, Nigellone", benefits: "Imunomodulator kuat, membantu meredakan asma/alergi ringan, serta meningkatkan vitalitas harian.", defaultDose: "1/2 sdt biji atau 1 kapsul serbuk", ref: "Thibbun Nabawi & WHO Literature", safety: "Ibu hamil sebaiknya tidak mengonsumsi dosis tinggi. Beri jeda 2 jam dari obat kimia.", tags: ["asma","alergi","imun","stamina","vitalitas"] },
-      { id: "pegagan", name: "Daun Pegagan", latin: "Centella asiatica", part: "Daun", wujudLabel: "Daun", imgQuery: "Centella asiatica leaves pegagan", wikiTitle: "Centella_asiatica", wikiId: "Pegagan", emoji: "🍀", ciriFisik: "Tanaman merambat rendah, daun berbentuk bulat seperti ginjal atau kipas dengan tepi bergerigi halus, tangkai panjang, warna hijau cerah.", active: "Asiaticoside, Madecassoside", benefits: "Melancarkan sirkulasi darah otak, meningkatkan fokus, daya ingat, dan membantu pemulihan saraf.", defaultDose: "1 genggam daun segar / 1 sdm kering", ref: "FROTI Kemenkes RI & BPOM RI", safety: "Jangan dikonsumsi terus-menerus lebih dari 6 minggu tanpa jeda; hindari saat hamil.", tags: ["fokus","saraf","stres","migrain","otak"] },
-      { id: "daun_sirih", name: "Daun Sirih Hijau", latin: "Piper betle", part: "Daun", wujudLabel: "Daun", imgQuery: "Piper betle leaves fresh green", wikiTitle: "Betel", wikiId: "Sirih", emoji: "💚", ciriFisik: "Daun tanaman merambat berbentuk hati (jantung) dengan ujung meruncing, permukaan licin hijau mengilap, tulang daun melengkung, beraroma pedas antiseptik.", active: "Kavikol, Eugenol, Chavibetol", benefits: "Antiseptik alami untuk membantu mengatasi keputihan, bau badan, dan menjaga kesehatan area kewanitaan.", defaultDose: "3–5 lembar segar", ref: "FROTI Kemenkes RI & Jamu Nusantara", safety: "Tidak untuk dikonsumsi berlebihan setiap hari; cukup 2–3x seminggu saat dibutuhkan.", tags: ["keputihan","wanita","kulit"] },
-      { id: "kumis_kucing", name: "Daun Kumis Kucing", latin: "Orthosiphon aristatus", part: "Daun", wujudLabel: "Daun & Bunga", imgQuery: "Orthosiphon aristatus leaves flower", wikiTitle: "Orthosiphon_aristatus", wikiId: "Kumis_kucing", emoji: "🌿", ciriFisik: "Daun lonjong belah ketupat dengan tepi bergerigi kasar, batang segi empat agak keunguan; bunganya putih keunguan dengan benang sari panjang mirip kumis kucing.", active: "Sinensetin, Kalium, Orthosiphonin", benefits: "Diuretik alami untuk melancarkan buang air kecil, meredakan anyang-anyangan (ISK ringan), dan menjaga ginjal.", defaultDose: "1 genggam daun (±10 gram)", ref: "FROTI Kemenkes RI & BPOM RI", safety: "Tidak dianjurkan bagi penderita gagal ginjal berat dengan pembatasan cairan/kalium ketat.", tags: ["ginjal","isk","anyang-anyangan","asam urat"] },
-      { id: "sambiloto", name: "Daun Sambiloto", latin: "Andrographis paniculata", part: "Daun", wujudLabel: "Daun", imgQuery: "Andrographis paniculata leaves", wikiTitle: "Andrographis_paniculata", wikiId: "Sambiloto", emoji: "🌿", ciriFisik: "Semak tegak setinggi 40–80 cm, daun lanset memanjang ujung runcing warna hijau tua, bunga kecil putih berbercak ungu; rasanya sangat pahit.", active: "Andrografolid, Flavonoid", benefits: "Anti-radang kuat, pembersih darah untuk jerawat/gatal kulit, membantu menurunkan gula darah & demam.", defaultDose: "5–7 lembar (rasanya sangat pahit)", ref: "FROTI Kemenkes RI & BPOM RI", safety: "Tidak untuk ibu hamil/menyusui atau penderita tekanan darah rendah berat.", tags: ["jerawat","kulit","gatal","diabetes","demam","imun"] },
-      { id: "daun_sirsak", name: "Daun Sirsak", latin: "Annona muricata", part: "Daun", wujudLabel: "Daun", imgQuery: "Annona muricata leaves soursop leaf", wikiTitle: "Soursop", wikiId: "Sirsak", emoji: "🍃", ciriFisik: "Daun lonjong agak tebal dan kaku, permukaan atas hijau tua mengilap sedangkan bawahnya hijau lebih pucat, mengeluarkan aroma agak langu saat diremas.", active: "Acetogenin, Flavonoid, Tanin", benefits: "Membantu meredakan nyeri sendi, rematik, bengkak asam urat, dan kaku otot.", defaultDose: "5 lembar (pilih yang hijau tua segar)", ref: "Herbal Nusantara & Fitoterapi", safety: "Tidak dianjurkan untuk ibu hamil, penderita Parkinson, atau darah rendah berat.", tags: ["nyeri sendi","rematik","asam urat","sendi"] },
-      { id: "daun_jambu", name: "Daun Jambu Biji Muda", latin: "Psidium guajava", part: "Daun", wujudLabel: "Daun Muda", imgQuery: "Psidium guajava leaves guava leaf", wikiTitle: "Psidium_guajava", wikiId: "Jambu_biji", emoji: "🍃", ciriFisik: "Daun lonjong bertekstur agak kasar dengan tulang daun menyirip menonjol di sisi bawah; pucuk mudanya hijau kekuningan lembut dan sepat.", active: "Tanin, Quercetin, Guajaverin", benefits: "Mengurangi frekuensi BAB pada diare ringan dan bersifat antibakteri alami di saluran cerna.", defaultDose: "5–7 lembar pucuk daun muda", ref: "FROTI Kemenkes RI & BPOM RI", safety: "Hentikan segera setelah diare mereda agar tidak menyebabkan sembelit. Tetap minum oralit/cairan cukup.", tags: ["diare","pencernaan"] },
-      { id: "lidah_buaya", name: "Lidah Buaya", latin: "Aloe vera", part: "Daun", wujudLabel: "Pelepah & Gel", imgQuery: "Aloe vera leaf cut gel", wikiTitle: "Aloe_vera", wikiId: "Lidah_buaya", emoji: "🌵", ciriFisik: "Pelepah daun tebal berdaging hijau dengan duri lunak di tepinya; bagian dalam berupa gel bening kenyal (wajib dibersihkan dari getah kuningnya).", active: "Acemannan, Polisakarida, Vitamin E", benefits: "Mendinginkan iritasi lambung, panas dalam, sariawan, dan menenangkan peradangan jaringan.", defaultDose: "3 sdm gel bening bersih (±50 gram)", ref: "WHO Monographs & Herbal Nusantara", safety: "Wajib buang getah kuning (aloin) agar tidak memicu diare. Tidak untuk ibu hamil.", tags: ["panas dalam","sariawan","lambung","kulit"] },
-      { id: "daun_pandan", name: "Daun Pandan Wangi", latin: "Pandanus amaryllifolius", part: "Daun", wujudLabel: "Daun", imgQuery: "Pandanus amaryllifolius leaves pandan", wikiTitle: "Pandanus_amaryllifolius", wikiId: "Pandan_wangi", emoji: "🌿", ciriFisik: "Daun pita panjang berwarna hijau cerah, permukaan licin dengan tulang tengah cekung, mengeluarkan aroma wangi manis khas kue tradisional.", active: "2-Acetyl-1-pyrroline, Alkaloid, Saponin", benefits: "Efek relaksasi saraf pusat untuk mengatasi susah tidur (insomnia), cemas, dan ketegangan otot.", defaultDose: "2 lembar segar (potong 3 cm)", ref: "JSR dr. Zaidul Akbar & Jamu Nusantara", safety: "Sangat aman untuk konsumsi rutin sehari-hari.", tags: ["insomnia","tidur","stres","cemas","relaksasi"] },
-      { id: "kayu_manis", name: "Kayu Manis (Ceylon)", latin: "Cinnamomum verum", part: "Rempah/Lainnya", wujudLabel: "Kulit Kayu", imgQuery: "Cinnamomum verum cinnamon sticks bark", wikiTitle: "Cinnamon", wikiId: "Kayu_manis", emoji: "🪵", ciriFisik: "Kulit batang kering yang menggulung menyerupai cerutu tipis berwarna cokelat keemasan (Ceylon lebih tipis & berlapis dibanding Cassia), aroma manis hangat.", active: "Cinnamaldehyde, Proantosianidin", benefits: "Meningkatkan sensitivitas insulin (gula darah), meredakan kram haid, menghangatkan saluran napas.", defaultDose: "1 batang kecil (±4–5 cm)", ref: "WHO Monographs & JSR dr. Zaidul Akbar", safety: "Gunakan jenis Ceylon untuk konsumsi rutin; penderita diabetes wajib memantau gula darah.", tags: ["diabetes","gula darah","batuk","haid","keputihan"] },
-      { id: "kapulaga", name: "Kapulaga", latin: "Elettaria cardamomum", part: "Biji & Buah", wujudLabel: "Polong Biji", imgQuery: "Elettaria cardamomum pods green cardamom", wikiTitle: "Cardamom", wikiId: "Kapulaga", emoji: "🫘", ciriFisik: "Buah polong kecil lonjong berwarna hijau pucat atau putih krem, di dalamnya berisi biji-biji kecil cokelat kehitaman beraroma harum mentol hangat.", active: "Cineole, Terpinyl Acetate", benefits: "Mengencerkan dahak, melegakan pernapasan, meredakan perut kembung, dan menyegarkan napas.", defaultDose: "3–4 butir (pecahkan kulitnya)", ref: "Herbal Nusantara & FROTI Kemenkes RI", safety: "Aman dalam takaran rempah harian.", tags: ["batuk","flu","kembung","pernapasan"] },
-      { id: "cengkeh", name: "Cengkeh", latin: "Syzygium aromaticum", part: "Bunga", wujudLabel: "Kuncup Kering", imgQuery: "Syzygium aromaticum dried cloves spice", wikiTitle: "Clove", wikiId: "Cengkih", emoji: "🌰", ciriFisik: "Kuncup bunga kering berbentuk seperti paku kecil berwarna cokelat tua kehitaman, kepala bulat kecil dengan aroma pedas hangat menyengat.", active: "Eugenol, Beta-caryophyllene", benefits: "Antiseptik alami saluran napas & mulut, penghangat tubuh, serta membantu meredakan batuk dan nyeri ringan.", defaultDose: "3–5 butir utuh", ref: "WHO Monographs & Jamu Nusantara", safety: "Hati-hati bagi pengguna obat pengencer darah jika dikonsumsi dalam dosis tinggi.", tags: ["batuk","flu","masuk angin","hangat"] },
-      { id: "bawang_putih", name: "Bawang Putih Tunggal", latin: "Allium sativum", part: "Rimpang", wujudLabel: "Umbi Tunggal", imgQuery: "Solo garlic single clove garlic bulb", wikiTitle: "Solo_garlic", wikiId: "Bawang_putih", emoji: "🧄", ciriFisik: "Umbi lapis berbentuk bulat utuh satu siung (tunggal/lanang) tanpa belahan, kulit putih keunguan, aroma tajam kuat saat digeprek.", active: "Allicin, S-allylcysteine", benefits: "Menurunkan kolesterol LDL, menjaga elastisitas pembuluh darah, dan membantu mencegah plak darah.", defaultDose: "1–2 siung (geprek & diamkan 5 menit)", ref: "WHO Monographs & Herbal Terpercaya", safety: "Hindari pada maag berat, tukak lambung, atau konsumsi obat pengencer darah/jelang operasi.", tags: ["kolesterol","jantung","darah tinggi","imun"] },
-      { id: "jeruk_nipis", name: "Jeruk Nipis", latin: "Citrus aurantiifolia", part: "Biji & Buah", wujudLabel: "Buah Segar", imgQuery: "Citrus aurantiifolia key lime fruit cut", wikiTitle: "Key_lime", wikiId: "Jeruk_nipis", emoji: "🍋", ciriFisik: "Buah bulat kecil berdiameter 3–5 cm, kulit tipis hijau tua hingga kekuningan, daging buah hijau pucat sangat berair dan asam segar.", active: "Vitamin C, Asam Sitrat, Flavonoid", benefits: "Meningkatkan penyerapan zat besi, meredakan batuk & dahak, detoksifikasi ringan, dan antioksidan.", defaultDose: "1/2 buah (peras airnya saat hangat)", ref: "FROTI Kemenkes RI & JSR dr. Zaidul Akbar", safety: "Kurangi atau hindari saat perut kosong bagi penderita maag/GERD sensitif.", tags: ["batuk","imun","detoks","diet","anemia"] },
-      { id: "kurma", name: "Kurma (Ajwa / Sukkari)", latin: "Phoenix dactylifera", part: "Biji & Buah", wujudLabel: "Buah Kering", imgQuery: "Phoenix dactylifera dates fruit", wikiTitle: "Date_palm", wikiId: "Kurma", emoji: "🌴", ciriFisik: "Buah lonjong berkulit cokelat keemasan hingga hitam pekat (Ajwa), daging lembut manis alami dengan satu biji keras memanjang di tengah.", active: "Kalium, Zat Besi, Serat Larut, Polifenol", benefits: "Energi bersih lepas lambat, melancarkan BAB (Nabeez), membantu mengatasi anemia & kelelahan kronis.", defaultDose: "3–5 butir (buang biji)", ref: "Thibbun Nabawi & JSR dr. Zaidul Akbar", safety: "Penderita diabetes cukup 1–3 butir jenis rendah glikemik (Ajwa) dan pantau gula darah.", tags: ["sembelit","anemia","stamina","energi","pencernaan"] },
-      { id: "madu", name: "Madu Murni Mentah", latin: "Mel depuratum", part: "Rempah/Lainnya", wujudLabel: "Cairan Alami", imgQuery: "Natural raw honey jar spoon", wikiTitle: "Honey", wikiId: "Madu", emoji: "🍯", ciriFisik: "Cairan kental berwarna kuning keemasan hingga cokelat tua (tergantung nektar bunga), manis aromatik alami, tidak mengeras seperti sirup gula.", active: "Enzim Diastase, Polifenol, Propolis", benefits: "Prebiotik alami, melapisi tenggorokan & lambung, sumber energi cepat, dan mempercepat pemulihan.", defaultDose: "1 sdm (campurkan saat air hangat kuku)", ref: "Thibbun Nabawi & JSR dr. Zaidul Akbar", safety: "Jangan diberikan pada bayi di bawah 1 tahun. Penderita diabetes harap batasi takaran.", tags: ["lambung","batuk","imun","tidur","stamina","anemia"] },
-      { id: "chia_seed", name: "Biji Chia (Chia Seed)", latin: "Salvia hispanica", part: "Biji & Buah", wujudLabel: "Biji Kering", imgQuery: "Salvia hispanica chia seeds", wikiTitle: "Chia_seed", wikiId: "Biji_chia", emoji: "🥣", ciriFisik: "Biji sangat kecil (1–2 mm) berbentuk oval warna hitam, abu-abu, dan putih; segera membentuk lapisan gel bening tebal saat direndam air.", active: "Omega-3 (ALA), Serat Larut, Kalsium", benefits: "Detoks usus, melancarkan sembelit, memberi rasa kenyang lebih lama untuk manajemen berat badan.", defaultDose: "1 sdt – 1 sdm (wajib direndam hingga gel)", ref: "JSR dr. Zaidul Akbar", safety: "Wajib direndam hingga mengembang sempurna sebelum diminum dan imbangi minum air putih cukup.", tags: ["diet","sembelit","detoks","pencernaan","kolesterol"] },
-      { id: "daun_meniran", name: "Herba Meniran", latin: "Phyllanthus niruri", part: "Daun", wujudLabel: "Daun & Herba", imgQuery: "Phyllanthus niruri leaves fruit", wikiTitle: "Phyllanthus_niruri", wikiId: "Meniran", emoji: "☘️", ciriFisik: "Tumbuhan terna kecil dengan daun majemuk mungil mirip putri malu (tidak menutup saat disentuh); ciri khasnya terdapat deretan buah bulat kecil menggantung di bawah tangkai daun.", active: "Filantin, Hipofilantin, Flavonoid", benefits: "Imunomodulator teruji klinis untuk mempercepat pemulihan demam, infeksi ringan, dan melindungi liver.", defaultDose: "1 genggam kecil (±10 gram)", ref: "BPOM RI (Fitofarmaka) & FROTI Kemenkes RI", safety: "Tidak dianjurkan untuk penderita penyakit autoimun berat tanpa pengawasan dokter.", tags: ["demam","imun","liver","pemulihan"] },
-      { id: "tempuyung", name: "Daun Tempuyung", latin: "Sonchus arvensis", part: "Daun", wujudLabel: "Daun", imgQuery: "Sonchus arvensis leaves", wikiTitle: "Sonchus_arvensis", wikiId: "Tempuyung", emoji: "🌿", ciriFisik: "Daun memanjang bergerigi tajam tidak beraturan di tepinya, permukaan agak licin hijau keunguan di pangkal, bunga kuning mirip dandelion; bergetah putih pahit.", active: "Kalium tinggi, Flavonoid, Alfa-laktuserol", benefits: "Peluruh batu ginjal (kalsium oksalat) ringan, melancarkan buang air kecil, dan membantu menurunkan asam urat.", defaultDose: "5–7 lembar segar / 10 g kering", ref: "FROTI Kemenkes RI & BPOM RI", safety: "Tidak untuk penderita gagal ginjal berat dengan pembatasan kalium/cairan ketat.", tags: ["ginjal","batu ginjal","isk","asam urat"] },
-      { id: "kayu_secang", name: "Kayu Secang", latin: "Biancaea sappan", part: "Rempah/Lainnya", wujudLabel: "Serutan Kayu", imgQuery: "Caesalpinia sappan wood chips secang", wikiTitle: "Biancaea_sappan", wikiId: "Secang", emoji: "🪵", ciriFisik: "Serutan tipis kayu bagian dalam (teras) berwarna merah jingga hingga cokelat kemerahan; saat diseduh air panas langsung menghasilkan warna merah ruby cerah.", active: "Brazilin, Brazilein, Flavonoid", benefits: "Antioksidan kuat, penghangat tubuh, melancarkan sirkulasi darah, dan meningkatkan imunitas.", defaultDose: "5–7 serpih serutan kayu", ref: "FROTI Kemenkes RI & Jamu Nusantara", safety: "Sangat aman dalam takaran seduhan/wedang harian.", tags: ["imun","masuk angin","meriang","antioksidan"] },
-      { id: "binahong", name: "Daun Binahong", latin: "Anredera cordifolia", part: "Daun", wujudLabel: "Daun", imgQuery: "Anredera cordifolia leaves binahong", wikiTitle: "Anredera_cordifolia", wikiId: "Binahong", emoji: "💚", ciriFisik: "Tanaman merambat dengan daun berbentuk hati (jantung) tebal agak berdaging, licin mengilap, batang lunak kemerahan, tidak berbau menyengat.", active: "Saponin, Flavonoid, Asam Oleanolat", benefits: "Mempercepat pemulihan luka (pasca operasi/luka dalam), menjaga stamina, dan meredakan radang lambung ringan.", defaultDose: "7–9 lembar segar", ref: "Herbal Nusantara & Literatur Fitoterapi", safety: "Hindari konsumsi berlebihan bersamaan dengan kafein tinggi; ibu hamil harap konsultasi dokter.", tags: ["luka","pemulihan","stamina","lambung"] },
-      { id: "seledri", name: "Daun & Batang Seledri", latin: "Apium graveolens", part: "Daun", wujudLabel: "Daun & Batang", imgQuery: "Apium graveolens celery stalks leaves", wikiTitle: "Celery", wikiId: "Seledri", emoji: "🥬", ciriFisik: "Batang berongga beralur hijau muda hingga tua, daun majemuk bergerigi dengan aroma segar khas sup yang kuat.", active: "Apigenin, 3-n-butylphthalide (3nB)", benefits: "Melemaskan dinding pembuluh darah sehingga membantu menstabilkan tekanan darah tinggi.", defaultDose: "2–3 tangkai segar", ref: "FROTI Kemenkes RI & BPOM RI", safety: "Pantau tekanan darah jika dikombinasikan dengan obat antihipertensi dokter.", tags: ["darah tinggi","hipertensi","ginjal"] }
+      { id: "jahe", name: "Jahe (Emprit / Merah)", latin: "Zingiber officinale", part: "Rimpang", partType: "rimpang", wujudLabel: "Rimpang Segar", imgQueries: ["Fresh ginger rhizome root", "Zingiber officinale rhizome", "Red ginger rhizome"], wikiTitle: "Ginger", wikiId: "Jahe", emoji: "🫚", ciriFisik: "Rimpang berbuku-buku, kulit cokelat muda hingga kemerahan (jahe merah), daging kuning pucat berserat dengan aroma pedas hangat khas.", active: "Gingerol, Shogaol, Zingeron", benefits: "Menghangatkan tubuh, anti-mual, anti-inflamasi sendi, melegakan pernapasan, pelancar sirkulasi darah.", defaultDose: "1–2 ruas jari (iris tipis/geprek)", ref: "FROTI Kemenkes RI & WHO Monographs", safety: "Hati-hati pada penderita gangguan pembekuan darah atau konsumsi obat pengencer darah dosis tinggi.", tags: ["pencernaan","pernapasan","sendi","imun","kembung","batuk","pegal"] },
+      { id: "kunyit", name: "Kunyit Segar", latin: "Curcuma longa", part: "Rimpang", partType: "rimpang", wujudLabel: "Rimpang Segar", imgQueries: ["Fresh turmeric rhizome root", "Curcuma longa rhizome cut", "Turmeric rhizomes"], wikiTitle: "Turmeric", wikiId: "Kunyit", emoji: "🧡", ciriFisik: "Rimpang silindris bercabang, kulit cokelat kekuningan, daging bagian dalam berwarna oranye terang pekat yang meninggalkan warna kuning di jari.", active: "Kurkumin, Demetoksikurkumin", benefits: "Anti-radang kuat, melindungi mukosa lambung, membantu fungsi liver, meredakan nyeri haid & jerawat.", defaultDose: "1 ruas jari (iris tipis/parut)", ref: "JSR dr. Zaidul Akbar & BPOM RI", safety: "Hindari dosis tinggi pada ibu hamil trimester awal dan penderita penyumbatan saluran empedu.", tags: ["lambung","maag","liver","haid","kulit","imun","detoks"] },
+      { id: "temulawak", name: "Temulawak", latin: "Curcuma zanthorrhiza", part: "Rimpang", partType: "rimpang", wujudLabel: "Rimpang Segar", imgQueries: ["Curcuma zanthorrhiza rhizome", "Temulawak rhizome", "Javanese turmeric rhizome"], wikiTitle: "Curcuma_zanthorrhiza", wikiId: "Temulawak", emoji: "🌱", ciriFisik: "Rimpang berukuran besar dan gemuk dibanding kunyit, kulit kuning kecokelatan, daging kuning pucat hingga oranye lembut dengan aroma tajam agak pahit.", active: "Xanthorrhizol, Kurkuminoid", benefits: "Hepatoprotektor (pelindung organ hati/fatty liver), meredakan maag kronis, penambah nafsu makan & stamina.", defaultDose: "1–2 ruas jari (iris tipis)", ref: "FROTI Kemenkes RI & BPOM RI", safety: "Tidak dianjurkan bagi penderita batu empedu berat dengan sumbatan saluran empedu.", tags: ["liver","maag","lambung","stamina","imun","demam"] },
+      { id: "lengkuas", name: "Lengkuas Muda", latin: "Alpinia galanga", part: "Rimpang", partType: "rimpang", wujudLabel: "Rimpang Segar", imgQueries: ["Galangal rhizome fresh", "Alpinia galanga rhizome", "Greater galangal root"], wikiTitle: "Galangal", wikiId: "Lengkuas", emoji: "🌿", ciriFisik: "Rimpang beruas-ruas jelas dengan sisik tipis, kulit kemerahan/putih kekuningan, daging putih keras berserat kasar dengan aroma segar pedas ringan.", active: "Galangin, Kaempferol, Sineol", benefits: "Anti-jamur, antioksidan tinggi, mendukung detoksifikasi pencernaan dan memperkuat imunitas.", defaultDose: "1/2 ruas jari (iris tipis)", ref: "JSR dr. Zaidul Akbar", safety: "Aman dalam takaran kuliner/seduhan; kurangi jika lambung sangat sensitif terhadap rasa pedas.", tags: ["detoks","imun","pencernaan","hormon"] },
+      { id: "kencur", name: "Kencur", latin: "Kaempferia galanga", part: "Rimpang", partType: "rimpang", wujudLabel: "Rimpang Segar", imgQueries: ["Kaempferia galanga rhizome", "Kencur rhizome", "Aromatic ginger rhizome"], wikiTitle: "Kaempferia_galanga", wikiId: "Kencur", emoji: "🪴", ciriFisik: "Rimpang kecil bulat pendek bergerombol, kulit cokelat gelap mengilap, daging putih bersih renyah dengan aroma harum khas jamu yang sangat kuat.", active: "Etil p-metoksisinamat (EPMS)", benefits: "Meredakan batuk kering, radang tenggorokan, pegal linu otot, dan menambah kesegaran tubuh.", defaultDose: "2 ruas jari (cuci bersih, memarkan/parut)", ref: "FROTI Kemenkes RI & Jamu Nusantara", safety: "Sangat aman untuk konsumsi harian dalam takaran wajar.", tags: ["batuk","tenggorokan","pegal","otot","stamina"] },
+      { id: "serai", name: "Batang Serai (Sereh)", latin: "Cymbopogon citratus", part: "Rempah/Lainnya", partType: "batang", wujudLabel: "Batang Segar", imgQueries: ["Fresh lemongrass stalks", "Cymbopogon citratus stalks", "Lemongrass stems"], wikiTitle: "Cymbopogon_citratus", wikiId: "Serai_dapur", emoji: "🌾", ciriFisik: "Batang semu berumpun seperti rumput besar, pangkal putih kehijauan padat berlapis, daun panjang pipih beraroma lemon segar saat diremas.", active: "Sitral, Sitronela, Geraniol", benefits: "Menurunkan kolesterol & asam urat, meredakan nyeri sendi, menenangkan saraf, dan meredakan sakit kepala.", defaultDose: "1–2 batang (ambil bagian putih, geprek)", ref: "JSR dr. Zaidul Akbar & FROTI Kemenkes RI", safety: "Ibu hamil sebaiknya mengonsumsi dalam jumlah wajar (tidak berlebihan).", tags: ["kolesterol","asam urat","sendi","migrain","detoks","imun"] },
+      { id: "daun_salam", name: "Daun Salam", latin: "Syzygium polyanthum", part: "Daun", partType: "daun", wujudLabel: "Daun", imgQueries: ["Syzygium polyanthum leaves", "Daun salam leaves", "Indonesian bay leaf"], wikiTitle: "Syzygium_polyanthum", wikiId: "Salam_(tumbuhan)", emoji: "🍃", ciriFisik: "Daun lonjong meruncing, permukaan atas hijau tua licin mengilap, tulang daun menyirip jelas, beraroma harum khas masakan Nusantara saat diremas.", active: "Flavonoid, Tanin, Eugenol", benefits: "Membantu menurunkan kolesterol LDL dan meluruhkan penumpukan kristal asam urat melalui urin.", defaultDose: "5–7 lembar (cuci bersih, robek kasar)", ref: "FROTI Kemenkes RI & BPOM RI", safety: "Dapat menurunkan gula darah dan tensi; hati-hati bagi penderita darah rendah (hipotensi).", tags: ["kolesterol","asam urat","sendi","diabetes"] },
+      { id: "daun_kelor", name: "Daun Kelor", latin: "Moringa oleifera", part: "Daun", partType: "daun", wujudLabel: "Daun", imgQueries: ["Moringa oleifera leaves fresh", "Moringa leaves", "Daun kelor leaves"], wikiTitle: "Moringa_oleifera", wikiId: "Kelor", emoji: "🥦", ciriFisik: "Daun majemuk menyirip kecil-kecil berbentuk bulat telur, warna hijau segar, tumbuh berpasangan rapi pada tangkai tipis yang lentur.", active: "Quercetin, Asam Klorogenat, Zat Besi, Vit C", benefits: "Superfood kaya mikronutrisi untuk mengatasi kelelahan kronis, anemia ringan, dan menjaga daya tahan tubuh.", defaultDose: "1 genggam daun segar / 1 sdt bubuk", ref: "WHO Monographs & FROTI Kemenkes RI", safety: "Hindari penggunaan akar/kulit batang kelor pada ibu hamil (hanya gunakan daunnya).", tags: ["stamina","anemia","imun","nutrisi","lelah"] },
+      { id: "rosella", name: "Bunga Rosella", latin: "Hibiscus sabdariffa", part: "Bunga", partType: "bunga", wujudLabel: "Kelopak Bunga", imgQueries: ["Hibiscus sabdariffa dried calyx", "Roselle calyx red flower", "Hibiscus sabdariffa flower"], wikiTitle: "Roselle_(plant)", wikiId: "Rosela", emoji: "🌺", ciriFisik: "Kelopak bunga tebal berdaging berwarna merah marun gelap keunguan, terasa asam segar, menghasilkan seduhan berwarna merah ruby cerah.", active: "Antosianin, Vitamin C, Asam Hibiscus", benefits: "Membantu menurunkan tekanan darah tinggi (hipertensi), kaya antioksidan, dan menyegarkan tubuh.", defaultDose: "3–5 kelopak kering", ref: "BPOM RI & WHO Monographs", safety: "Hati-hati bagi penderita maag sensitif terhadap rasa asam dan penderita darah rendah.", tags: ["darah tinggi","hipertensi","kolesterol","antioksidan"] },
+      { id: "bunga_telang", name: "Bunga Telang", latin: "Clitoria ternatea", part: "Bunga", partType: "bunga", wujudLabel: "Bunga", imgQueries: ["Clitoria ternatea blue flower", "Butterfly pea flower", "Bunga telang flower"], wikiTitle: "Clitoria_ternatea", wikiId: "Kembang_telang", emoji: "🦋", ciriFisik: "Bunga tanaman merambat berbentuk corong mirip kupu-kupu berwarna biru indigo pekat dengan corak putih/kuning di bagian tengah.", active: "Ternatin (Antosianin), Flavonoid", benefits: "Antioksidan tinggi untuk relaksasi stres/cemas, kesehatan mata, detoks darah, dan kesehatan kulit.", defaultDose: "7–10 kuntum", ref: "Herbal Nusantara & Jurnal Fitoterapi", safety: "Sangat aman dalam takaran teh/seduhan harian.", tags: ["stres","cemas","tidur","kulit","jerawat","mata"] },
+      { id: "habbatussauda", name: "Habbatussauda (Jintan Hitam)", latin: "Nigella sativa", part: "Biji & Buah", partType: "biji", wujudLabel: "Biji Kering", imgQueries: ["Nigella sativa seeds", "Black cumin seeds", "Kalonji seeds dried"], wikiTitle: "Nigella_sativa", wikiId: "Jintan_hitam", emoji: "🖤", ciriFisik: "Biji kecil berukuran 2–3 mm berbentuk segitiga pipih berwarna hitam pekat, tekstur sedikit kasar, aroma pedas gurih khas saat digerus.", active: "Thymoquinone, Nigellone", benefits: "Imunomodulator kuat, membantu meredakan asma/alergi ringan, serta meningkatkan vitalitas harian.", defaultDose: "1/2 sdt biji atau 1 kapsul serbuk", ref: "Thibbun Nabawi & WHO Literature", safety: "Ibu hamil sebaiknya tidak mengonsumsi dosis tinggi. Beri jeda 2 jam dari obat kimia.", tags: ["asma","alergi","imun","stamina","vitalitas"] },
+      { id: "pegagan", name: "Daun Pegagan", latin: "Centella asiatica", part: "Daun", partType: "daun", wujudLabel: "Daun", imgQueries: ["Centella asiatica leaves", "Gotu kola leaves", "Daun pegagan leaf"], wikiTitle: "Centella_asiatica", wikiId: "Pegagan", emoji: "🍀", ciriFisik: "Tanaman merambat rendah, daun berbentuk bulat seperti ginjal atau kipas dengan tepi bergerigi halus, tangkai panjang, warna hijau cerah.", active: "Asiaticoside, Madecassoside", benefits: "Melancarkan sirkulasi darah otak, meningkatkan fokus, daya ingat, dan membantu pemulihan saraf.", defaultDose: "1 genggam daun segar / 1 sdm kering", ref: "FROTI Kemenkes RI & BPOM RI", safety: "Jangan dikonsumsi terus-menerus lebih dari 6 minggu tanpa jeda; hindari saat hamil.", tags: ["fokus","saraf","stres","migrain","otak"] },
+      { id: "daun_sirih", name: "Daun Sirih Hijau", latin: "Piper betle", part: "Daun", partType: "daun", wujudLabel: "Daun", imgQueries: ["Piper betle leaves fresh green", "Betel leaf fresh", "Daun sirih leaves"], wikiTitle: "Betel", wikiId: "Sirih", emoji: "💚", ciriFisik: "Daun tanaman merambat berbentuk hati (jantung) dengan ujung meruncing, permukaan licin hijau mengilap, tulang daun melengkung, beraroma pedas antiseptik.", active: "Kavikol, Eugenol, Chavibetol", benefits: "Antiseptik alami untuk membantu mengatasi keputihan, bau badan, dan menjaga kesehatan area kewanitaan.", defaultDose: "3–5 lembar segar", ref: "FROTI Kemenkes RI & Jamu Nusantara", safety: "Tidak untuk dikonsumsi berlebihan setiap hari; cukup 2–3x seminggu saat dibutuhkan.", tags: ["keputihan","wanita","kulit"] },
+      { id: "kumis_kucing", name: "Daun Kumis Kucing", latin: "Orthosiphon aristatus", part: "Daun", partType: "daun", wujudLabel: "Daun", imgQueries: ["Orthosiphon aristatus leaves", "Orthosiphon stamineus leaves", "Kumis kucing leaves"], wikiTitle: "Orthosiphon_aristatus", wikiId: "Kumis_kucing", emoji: "🌿", ciriFisik: "Daun lonjong belah ketupat dengan tepi bergerigi kasar, batang segi empat agak keunguan; bunganya putih keunguan dengan benang sari panjang mirip kumis kucing.", active: "Sinensetin, Kalium, Orthosiphonin", benefits: "Diuretik alami untuk melancarkan buang air kecil, meredakan anyang-anyangan (ISK ringan), dan menjaga ginjal.", defaultDose: "1 genggam daun (±10 gram)", ref: "FROTI Kemenkes RI & BPOM RI", safety: "Tidak dianjurkan bagi penderita gagal ginjal berat dengan pembatasan cairan/kalium ketat.", tags: ["ginjal","isk","anyang-anyangan","asam urat"] },
+      { id: "sambiloto", name: "Daun Sambiloto", latin: "Andrographis paniculata", part: "Daun", partType: "daun", wujudLabel: "Daun", imgQueries: ["Andrographis paniculata leaves", "Andrographis paniculata leaf", "Sambiloto leaves"], wikiTitle: "Andrographis_paniculata", wikiId: "Sambiloto", emoji: "🌿", ciriFisik: "Semak tegak setinggi 40–80 cm, daun lanset memanjang ujung runcing warna hijau tua, bunga kecil putih berbercak ungu; rasanya sangat pahit.", active: "Andrografolid, Flavonoid", benefits: "Anti-radang kuat, pembersih darah untuk jerawat/gatal kulit, membantu menurunkan gula darah & demam.", defaultDose: "5–7 lembar (rasanya sangat pahit)", ref: "FROTI Kemenkes RI & BPOM RI", safety: "Tidak untuk ibu hamil/menyusui atau penderita tekanan darah rendah berat.", tags: ["jerawat","kulit","gatal","diabetes","demam","imun"] },
+      { id: "daun_sirsak", name: "Daun Sirsak", latin: "Annona muricata", part: "Daun", partType: "daun", wujudLabel: "Daun", imgQueries: ["Annona muricata leaves", "Soursop leaf green", "Daun sirsak leaves"], wikiTitle: "Soursop", wikiId: "Sirsak", emoji: "🍃", ciriFisik: "Daun lonjong agak tebal dan kaku, permukaan atas hijau tua mengilap sedangkan bawahnya hijau lebih pucat, mengeluarkan aroma agak langu saat diremas.", active: "Acetogenin, Flavonoid, Tanin", benefits: "Membantu meredakan nyeri sendi, rematik, bengkak asam urat, dan kaku otot.", defaultDose: "5 lembar (pilih yang hijau tua segar)", ref: "Herbal Nusantara & Fitoterapi", safety: "Tidak dianjurkan untuk ibu hamil, penderita Parkinson, atau darah rendah berat.", tags: ["nyeri sendi","rematik","asam urat","sendi"] },
+      { id: "daun_jambu", name: "Daun Jambu Biji Muda", latin: "Psidium guajava", part: "Daun", partType: "daun", wujudLabel: "Daun Muda", imgQueries: ["Psidium guajava leaves", "Guava leaf fresh green", "Daun jambu biji leaves"], wikiTitle: "Psidium_guajava", wikiId: "Jambu_biji", emoji: "🍃", ciriFisik: "Daun lonjong bertekstur agak kasar dengan tulang daun menyirip menonjol di sisi bawah; pucuk mudanya hijau kekuningan lembut dan sepat.", active: "Tanin, Quercetin, Guajaverin", benefits: "Mengurangi frekuensi BAB pada diare ringan dan bersifat antibakteri alami di saluran cerna.", defaultDose: "5–7 lembar pucuk daun muda", ref: "FROTI Kemenkes RI & BPOM RI", safety: "Hentikan segera setelah diare mereda agar tidak menyebabkan sembelit. Tetap minum oralit/cairan cukup.", tags: ["diare","pencernaan"] },
+      { id: "lidah_buaya", name: "Lidah Buaya", latin: "Aloe vera", part: "Daun", partType: "daun", wujudLabel: "Pelepah & Gel", imgQueries: ["Aloe vera leaf cut gel", "Aloe vera leaves fresh", "Aloe vera gel leaf"], wikiTitle: "Aloe_vera", wikiId: "Lidah_buaya", emoji: "🌵", ciriFisik: "Pelepah daun tebal berdaging hijau dengan duri lunak di tepinya; bagian dalam berupa gel bening kenyal (wajib dibersihkan dari getah kuningnya).", active: "Acemannan, Polisakarida, Vitamin E", benefits: "Mendinginkan iritasi lambung, panas dalam, sariawan, dan menenangkan peradangan jaringan.", defaultDose: "3 sdm gel bening bersih (±50 gram)", ref: "WHO Monographs & Herbal Nusantara", safety: "Wajib buang getah kuning (aloin) agar tidak memicu diare. Tidak untuk ibu hamil.", tags: ["panas dalam","sariawan","lambung","kulit"] },
+      { id: "daun_pandan", name: "Daun Pandan Wangi", latin: "Pandanus amaryllifolius", part: "Daun", partType: "daun", wujudLabel: "Daun", imgQueries: ["Pandanus amaryllifolius leaves", "Pandan leaves fresh", "Daun pandan leaf"], wikiTitle: "Pandanus_amaryllifolius", wikiId: "Pandan_wangi", emoji: "🌿", ciriFisik: "Daun pita panjang berwarna hijau cerah, permukaan licin dengan tulang tengah cekung, mengeluarkan aroma wangi manis khas kue tradisional.", active: "2-Acetyl-1-pyrroline, Alkaloid, Saponin", benefits: "Efek relaksasi saraf pusat untuk mengatasi susah tidur (insomnia), cemas, dan ketegangan otot.", defaultDose: "2 lembar segar (potong 3 cm)", ref: "JSR dr. Zaidul Akbar & Jamu Nusantara", safety: "Sangat aman untuk konsumsi rutin sehari-hari.", tags: ["insomnia","tidur","stres","cemas","relaksasi"] },
+      { id: "kayu_manis", name: "Kayu Manis (Ceylon)", latin: "Cinnamomum verum", part: "Rempah/Lainnya", partType: "kulit_kayu", wujudLabel: "Kulit Kayu", imgQueries: ["Cinnamon bark sticks quills", "Cinnamomum verum bark", "Cinnamon sticks dried"], wikiTitle: "Cinnamon", wikiId: "Kayu_manis", emoji: "🪵", ciriFisik: "Kulit batang kering yang menggulung menyerupai cerutu tipis berwarna cokelat keemasan (Ceylon lebih tipis & berlapis dibanding Cassia), aroma manis hangat.", active: "Cinnamaldehyde, Proantosianidin", benefits: "Meningkatkan sensitivitas insulin (gula darah), meredakan kram haid, menghangatkan saluran napas.", defaultDose: "1 batang kecil (±4–5 cm)", ref: "WHO Monographs & JSR dr. Zaidul Akbar", safety: "Gunakan jenis Ceylon untuk konsumsi rutin; penderita diabetes wajib memantau gula darah.", tags: ["diabetes","gula darah","batuk","haid","keputihan"] },
+      { id: "kapulaga", name: "Kapulaga", latin: "Elettaria cardamomum", part: "Biji & Buah", partType: "biji", wujudLabel: "Polong Biji", imgQueries: ["Elettaria cardamomum pods", "Green cardamom pods seeds", "Cardamom dried spice"], wikiTitle: "Cardamom", wikiId: "Kapulaga", emoji: "🫘", ciriFisik: "Buah polong kecil lonjong berwarna hijau pucat atau putih krem, di dalamnya berisi biji-biji kecil cokelat kehitaman beraroma harum mentol hangat.", active: "Cineole, Terpinyl Acetate", benefits: "Mengencerkan dahak, melegakan pernapasan, meredakan perut kembung, dan menyegarkan napas.", defaultDose: "3–4 butir (pecahkan kulitnya)", ref: "Herbal Nusantara & FROTI Kemenkes RI", safety: "Aman dalam takaran rempah harian.", tags: ["batuk","flu","kembung","pernapasan"] },
+      { id: "cengkeh", name: "Cengkeh", latin: "Syzygium aromaticum", part: "Bunga", partType: "bunga", wujudLabel: "Kuncup Kering", imgQueries: ["Syzygium aromaticum dried cloves", "Dried clove buds spice", "Cloves buds"], wikiTitle: "Clove", wikiId: "Cengkih", emoji: "🌰", ciriFisik: "Kuncup bunga kering berbentuk seperti paku kecil berwarna cokelat tua kehitaman, kepala bulat kecil dengan aroma pedas hangat menyengat.", active: "Eugenol, Beta-caryophyllene", benefits: "Antiseptik alami saluran napas & mulut, penghangat tubuh, serta membantu meredakan batuk dan nyeri ringan.", defaultDose: "3–5 butir utuh", ref: "WHO Monographs & Jamu Nusantara", safety: "Hati-hati bagi pengguna obat pengencer darah jika dikonsumsi dalam dosis tinggi.", tags: ["batuk","flu","masuk angin","hangat"] },
+      { id: "bawang_putih", name: "Bawang Putih Tunggal", latin: "Allium sativum", part: "Rimpang", partType: "rimpang", wujudLabel: "Umbi Tunggal", imgQueries: ["Solo garlic single clove bulb", "Single clove garlic bulb", "Allium sativum garlic bulb"], wikiTitle: "Solo_garlic", wikiId: "Bawang_putih", emoji: "🧄", ciriFisik: "Umbi lapis berbentuk bulat utuh satu siung (tunggal/lanang) tanpa belahan, kulit putih keunguan, aroma tajam kuat saat digeprek.", active: "Allicin, S-allylcysteine", benefits: "Menurunkan kolesterol LDL, menjaga elastisitas pembuluh darah, dan membantu mencegah plak darah.", defaultDose: "1–2 siung (geprek & diamkan 5 menit)", ref: "WHO Monographs & Herbal Terpercaya", safety: "Hindari pada maag berat, tukak lambung, atau konsumsi obat pengencer darah/jelang operasi.", tags: ["kolesterol","jantung","darah tinggi","imun"] },
+      { id: "jeruk_nipis", name: "Jeruk Nipis", latin: "Citrus aurantiifolia", part: "Biji & Buah", partType: "buah", wujudLabel: "Buah Segar", imgQueries: ["Citrus aurantiifolia key lime fruit", "Key lime fruit cut halved", "Fresh green lime fruit"], wikiTitle: "Key_lime", wikiId: "Jeruk_nipis", emoji: "🍋", ciriFisik: "Buah bulat kecil berdiameter 3–5 cm, kulit tipis hijau tua hingga kekuningan, daging buah hijau pucat sangat berair dan asam segar.", active: "Vitamin C, Asam Sitrat, Flavonoid", benefits: "Meningkatkan penyerapan zat besi, meredakan batuk & dahak, detoksifikasi ringan, dan antioksidan.", defaultDose: "1/2 buah (peras airnya saat hangat)", ref: "FROTI Kemenkes RI & JSR dr. Zaidul Akbar", safety: "Kurangi atau hindari saat perut kosong bagi penderita maag/GERD sensitif.", tags: ["batuk","imun","detoks","diet","anemia"] },
+      { id: "kurma", name: "Kurma (Ajwa / Sukkari)", latin: "Phoenix dactylifera", part: "Biji & Buah", partType: "buah", wujudLabel: "Buah Kering", imgQueries: ["Phoenix dactylifera dates fruit", "Dried dates fruit", "Ajwa dates fruit"], wikiTitle: "Date_palm", wikiId: "Kurma", emoji: "🌴", ciriFisik: "Buah lonjong berkulit cokelat keemasan hingga hitam pekat (Ajwa), daging lembut manis alami dengan satu biji keras memanjang di tengah.", active: "Kalium, Zat Besi, Serat Larut, Polifenol", benefits: "Energi bersih lepas lambat, melancarkan BAB (Nabeez), membantu mengatasi anemia & kelelahan kronis.", defaultDose: "3–5 butir (buang biji)", ref: "Thibbun Nabawi & JSR dr. Zaidul Akbar", safety: "Penderita diabetes cukup 1–3 butir jenis rendah glikemik (Ajwa) dan pantau gula darah.", tags: ["sembelit","anemia","stamina","energi","pencernaan"] },
+      { id: "madu", name: "Madu Murni Mentah", latin: "Mel depuratum", part: "Rempah/Lainnya", partType: "lainnya", wujudLabel: "Cairan Alami", imgQueries: ["Natural raw honey jar spoon", "Raw honey dipper jar", "Honey spoon"], wikiTitle: "Honey", wikiId: "Madu", emoji: "🍯", ciriFisik: "Cairan kental berwarna kuning keemasan hingga cokelat tua (tergantung nektar bunga), manis aromatik alami, tidak mengeras seperti sirup gula.", active: "Enzim Diastase, Polifenol, Propolis", benefits: "Prebiotik alami, melapisi tenggorokan & lambung, sumber energi cepat, dan mempercepat pemulihan.", defaultDose: "1 sdm (campurkan saat air hangat kuku)", ref: "Thibbun Nabawi & JSR dr. Zaidul Akbar", safety: "Jangan diberikan pada bayi di bawah 1 tahun. Penderita diabetes harap batasi takaran.", tags: ["lambung","batuk","imun","tidur","stamina","anemia"] },
+      { id: "chia_seed", name: "Biji Chia (Chia Seed)", latin: "Salvia hispanica", part: "Biji & Buah", partType: "biji", wujudLabel: "Biji Kering", imgQueries: ["Salvia hispanica chia seeds", "Chia seeds dried", "Black chia seeds"], wikiTitle: "Chia_seed", wikiId: "Biji_chia", emoji: "🥣", ciriFisik: "Biji sangat kecil (1–2 mm) berbentuk oval warna hitam, abu-abu, dan putih; segera membentuk lapisan gel bening tebal saat direndam air.", active: "Omega-3 (ALA), Serat Larut, Kalsium", benefits: "Detoks usus, melancarkan sembelit, memberi rasa kenyang lebih lama untuk manajemen berat badan.", defaultDose: "1 sdt – 1 sdm (wajib direndam hingga gel)", ref: "JSR dr. Zaidul Akbar", safety: "Wajib direndam hingga mengembang sempurna sebelum diminum dan imbangi minum air putih cukup.", tags: ["diet","sembelit","detoks","pencernaan","kolesterol"] },
+      { id: "daun_meniran", name: "Herba Meniran", latin: "Phyllanthus niruri", part: "Daun", partType: "daun", wujudLabel: "Daun & Herba", imgQueries: ["Phyllanthus niruri leaves", "Phyllanthus niruri leaf", "Meniran leaves"], wikiTitle: "Phyllanthus_niruri", wikiId: "Meniran", emoji: "☘️", ciriFisik: "Tumbuhan terna kecil dengan daun majemuk mungil mirip putri malu (tidak menutup saat disentuh); ciri khasnya terdapat deretan buah bulat kecil menggantung di bawah tangkai daun.", active: "Filantin, Hipofilantin, Flavonoid", benefits: "Imunomodulator teruji klinis untuk mempercepat pemulihan demam, infeksi ringan, dan melindungi liver.", defaultDose: "1 genggam kecil (±10 gram)", ref: "BPOM RI (Fitofarmaka) & FROTI Kemenkes RI", safety: "Tidak dianjurkan untuk penderita penyakit autoimun berat tanpa pengawasan dokter.", tags: ["demam","imun","liver","pemulihan"] },
+      { id: "tempuyung", name: "Daun Tempuyung", latin: "Sonchus arvensis", part: "Daun", partType: "daun", wujudLabel: "Daun", imgQueries: ["Sonchus arvensis leaves", "Sonchus arvensis leaf", "Tempuyung leaves"], wikiTitle: "Sonchus_arvensis", wikiId: "Tempuyung", emoji: "🌿", ciriFisik: "Daun memanjang bergerigi tajam tidak beraturan di tepinya, permukaan agak licin hijau keunguan di pangkal, bunga kuning mirip dandelion; bergetah putih pahit.", active: "Kalium tinggi, Flavonoid, Alfa-laktuserol", benefits: "Peluruh batu ginjal (kalsium oksalat) ringan, melancarkan buang air kecil, dan membantu menurunkan asam urat.", defaultDose: "5–7 lembar segar / 10 g kering", ref: "FROTI Kemenkes RI & BPOM RI", safety: "Tidak untuk penderita gagal ginjal berat dengan pembatasan kalium/cairan ketat.", tags: ["ginjal","batu ginjal","isk","asam urat"] },
+      { id: "kayu_secang", name: "Kayu Secang", latin: "Biancaea sappan", part: "Rempah/Lainnya", partType: "batang", wujudLabel: "Serutan Kayu", imgQueries: ["Sappanwood heartwood chips", "Caesalpinia sappan wood", "Secang wood"], wikiTitle: "Biancaea_sappan", wikiId: "Secang", emoji: "🪵", ciriFisik: "Serutan tipis kayu bagian dalam (teras) berwarna merah jingga hingga cokelat kemerahan; saat diseduh air panas langsung menghasilkan warna merah ruby cerah.", active: "Brazilin, Brazilein, Flavonoid", benefits: "Antioksidan kuat, penghangat tubuh, melancarkan sirkulasi darah, dan meningkatkan imunitas.", defaultDose: "5–7 serpih serutan kayu", ref: "FROTI Kemenkes RI & Jamu Nusantara", safety: "Sangat aman dalam takaran seduhan/wedang harian.", tags: ["imun","masuk angin","meriang","antioksidan"] },
+      { id: "binahong", name: "Daun Binahong", latin: "Anredera cordifolia", part: "Daun", partType: "daun", wujudLabel: "Daun", imgQueries: ["Anredera cordifolia leaves", "Anredera cordifolia leaf", "Daun binahong leaves"], wikiTitle: "Anredera_cordifolia", wikiId: "Binahong", emoji: "💚", ciriFisik: "Tanaman merambat dengan daun berbentuk hati (jantung) tebal agak berdaging, licin mengilap, batang lunak kemerahan, tidak berbau menyengat.", active: "Saponin, Flavonoid, Asam Oleanolat", benefits: "Mempercepat pemulihan luka (pasca operasi/luka dalam), menjaga stamina, dan meredakan radang lambung ringan.", defaultDose: "7–9 lembar segar", ref: "Herbal Nusantara & Literatur Fitoterapi", safety: "Hindari konsumsi berlebihan bersamaan dengan kafein tinggi; ibu hamil harap konsultasi dokter.", tags: ["luka","pemulihan","stamina","lambung"] },
+      { id: "seledri", name: "Daun & Batang Seledri", latin: "Apium graveolens", part: "Daun", partType: "daun", wujudLabel: "Daun & Batang", imgQueries: ["Apium graveolens celery stalks leaves", "Fresh celery leaves", "Daun seledri leaves"], wikiTitle: "Celery", wikiId: "Seledri", emoji: "🥬", ciriFisik: "Batang berongga beralur hijau muda hingga tua, daun majemuk bergerigi dengan aroma segar khas sup yang kuat.", active: "Apigenin, 3-n-butylphthalide (3nB)", benefits: "Melemaskan dinding pembuluh darah sehingga membantu menstabilkan tekanan darah tinggi.", defaultDose: "2–3 tangkai segar", ref: "FROTI Kemenkes RI & BPOM RI", safety: "Pantau tekanan darah jika dikombinasikan dengan obat antihipertensi dokter.", tags: ["darah tinggi","hipertensi","ginjal"] }
     ];
 
     // =========================================================================
@@ -2249,10 +2260,35 @@
         if (f) state.favorites = JSON.parse(f);
         const c = localStorage.getItem('herbaflow_v2_custom');
         if (c) state.customRecipes = JSON.parse(c);
-        // Versi cache v3 khusus foto bagian fisik akurat (Wikimedia Commons)
-        const imgC = localStorage.getItem('herbaflow_img_v3_cache');
+
+        // Hapus otomatis seluruh cache foto versi lama (selain v5 strict)
+        const keysToRemove = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith('herbaflow_img_v') && k !== 'herbaflow_img_v5_strict_part') {
+            keysToRemove.push(k);
+          }
+        }
+        keysToRemove.forEach(k => localStorage.removeItem(k));
+
+        const imgC = localStorage.getItem('herbaflow_img_v5_strict_part');
         if (imgC) state.wikiImgCache = JSON.parse(imgC);
       } catch (e) {}
+    }
+
+    function saveWikiImgCache() {
+      try {
+        localStorage.setItem('herbaflow_img_v5_strict_part', JSON.stringify(state.wikiImgCache));
+      } catch (e) {}
+    }
+
+    function refreshBotanicalPhotos() {
+      try {
+        localStorage.removeItem('herbaflow_img_v5_strict_part');
+      } catch (e) {}
+      state.wikiImgCache = {};
+      renderHerbs();
+      showToast('Cache foto dibersihkan! Memuat ulang foto bagian fisik asli...');
     }
 
     function saveWikiImgCache() {
@@ -2922,73 +2958,155 @@
       }).join('');
 
       lucide.createIcons();
-      // Fetch missing Wikimedia Commons specific-part photos lazily in background
+      // Fetch missing Wikimedia Commons strict part-matched photos lazily in background
       filtered.forEach(h => {
         if (!state.wikiImgCache[h.id] || !state.wikiImgCache[h.id].images || state.wikiImgCache[h.id].images.length === 0) {
-          fetchWikiBotanicalImage(h);
+          fetchStrictPartImages(h);
         }
       });
     }
+    function scoreCommonsCandidate(item, herb) {
+      const titleRaw = (item.title || '').toLowerCase();
+      const info = item.imageinfo && item.imageinfo[0];
+      if (!info) return -999;
 
-    function setHerbPartFilter(part) {
-      state.selectedHerbPart = part;
-      renderHerbs();
-    }
+      const mime = (info.mime || '').toLowerCase();
+      if (mime !== 'image/jpeg' && mime !== 'image/png' && mime !== 'image/webp') return -999;
 
-    function handleHerbImgLoad(herbId) {
-      const img = document.getElementById(`herb-img-${herbId}`);
-      const shimmer = document.getElementById(`herb-shimmer-${herbId}`);
-      const fallback = document.getElementById(`herb-fallback-${herbId}`);
-      if (img && img.src && img.naturalWidth > 0) {
-        img.classList.remove('opacity-0');
-        img.classList.add('opacity-100');
-        if (shimmer) shimmer.classList.add('hidden');
-        if (fallback) fallback.classList.add('hidden');
+      const metaDesc = (info.extmetadata?.ImageDescription?.value || '').replace(/<[^>]+>/g, ' ').toLowerCase();
+      const metaCats = (info.extmetadata?.Categories?.value || '').toLowerCase();
+      const combined = `${titleRaw} ${metaDesc} ${metaCats}`;
+
+      // HARD REJECT file bukan foto asli
+      const hardRejectWords = [
+        '.svg', '.pdf', '.tif', '.tiff', 'illustration', 'drawing', 'sketch',
+        'herbarium', 'specimen', 'köhler', 'koehler', 'diagram', 'map', 'stamp',
+        'logo', 'icon', 'kew', 'botanical plate', 'painting', 'watercolor'
+      ];
+      if (hardRejectWords.some(w => combined.includes(w))) return -999;
+
+      let score = 0;
+      const pt = herb.partType || 'lainnya';
+
+      if (pt === 'rimpang') {
+        const bonusWords = [
+          'rhizome', 'rhizomes', 'rimpang', 'root', 'roots', 'tubers', 'cut',
+          'slice', 'sliced', 'fresh', 'ginger', 'turmeric', 'galangal', 'kencur',
+          'temulawak', 'kunyit', 'jahe', 'lengkuas', 'market', 'bulb', 'garlic', 'umbi'
+        ];
+        const penaltyWords = [
+          'flower', 'flowers', 'blossom', 'inflorescence', 'leaf', 'leaves',
+          'foliage', 'plant', 'potted', 'garden', 'field', 'plantation', 'bush',
+          'tree', 'habit', 'sprout', 'blüte', 'blatt', 'pflanze', 'bunga',
+          'daun', 'tanaman', 'pohon', 'powder', 'bubuk'
+        ];
+        bonusWords.forEach(w => { if (combined.includes(w)) score += 60; });
+        penaltyWords.forEach(w => { if (titleRaw.includes(w)) score -= 120; });
+        // Wajib skor > 0 agar tidak pernah meloloskan foto daun/bunga untuk rimpang
+        return score > 0 ? score : -500;
       }
+
+      if (pt === 'daun') {
+        const bonusWords = ['leaf', 'leaves', 'foliage', 'daun', 'blad', 'blatt', 'feuille'];
+        const penaltyWords = ['root', 'rhizome', 'bark', 'wood', 'seed', 'fruit', 'capsule', 'tablet', 'powder', 'bottle', 'oil', 'akar', 'biji', 'buah'];
+        bonusWords.forEach(w => { if (combined.includes(w)) score += 50; });
+        penaltyWords.forEach(w => { if (titleRaw.includes(w)) score -= 90; });
+        return score;
+      }
+
+      if (pt === 'batang') {
+        const bonusWords = ['stalk', 'stalks', 'stem', 'stems', 'wood', 'heartwood', 'chips', 'shavings', 'lemongrass', 'serai', 'secang', 'batang', 'kayu'];
+        const penaltyWords = ['flower', 'seed', 'oil', 'bottle', 'plantation', 'field'];
+        if (herb.id === 'kayu_secang') penaltyWords.push('leaf', 'leaves', 'tree', 'pohon', 'daun');
+        bonusWords.forEach(w => { if (combined.includes(w)) score += 50; });
+        penaltyWords.forEach(w => { if (titleRaw.includes(w)) score -= 90; });
+        return score > 0 ? score : -200;
+      }
+
+      if (pt === 'kulit_kayu') {
+        const bonusWords = ['bark', 'stick', 'sticks', 'quill', 'quills', 'cinnamon', 'dried', 'spice'];
+        const penaltyWords = ['tree', 'leaf', 'leaves', 'flower', 'blossom', 'plant', 'pohon', 'daun', 'bunga', 'powder'];
+        bonusWords.forEach(w => { if (combined.includes(w)) score += 60; });
+        penaltyWords.forEach(w => { if (titleRaw.includes(w)) score -= 120; });
+        return score > 0 ? score : -500;
+      }
+
+      if (pt === 'bunga') {
+        const bonusWords = ['flower', 'flowers', 'blossom', 'petal', 'calyx', 'bud', 'buds', 'clove', 'cloves', 'bunga', 'kelopak', 'cengkeh'];
+        const penaltyWords = ['root', 'bark', 'trunk', 'plantation', 'powder', 'oil'];
+        bonusWords.forEach(w => { if (combined.includes(w)) score += 50; });
+        penaltyWords.forEach(w => { if (titleRaw.includes(w)) score -= 90; });
+        return score;
+      }
+
+      if (pt === 'biji' || pt === 'buah') {
+        const bonusWords = [
+          'seed', 'seeds', 'pod', 'pods', 'fruit', 'fruits', 'berry', 'dried',
+          'spice', 'biji', 'buah', 'lime', 'lemon', 'date', 'dates', 'kurma',
+          'cardamom', 'coriander', 'nigella', 'chia', 'tamarind', 'cut', 'halved'
+        ];
+        const penaltyWords = ['flower', 'blossom', 'leaf', 'leaves', 'tree', 'plant', 'plantation', 'pohon', 'daun', 'bunga', 'powder'];
+        bonusWords.forEach(w => { if (combined.includes(w)) score += 50; });
+        penaltyWords.forEach(w => { if (titleRaw.includes(w)) score -= 100; });
+        return score > 0 ? score : -200;
+      }
+
+      // partType === 'lainnya' (misal madu)
+      score += 20;
+      return score;
     }
 
-    function handleHerbImgError(herbId) {
-      const img = document.getElementById(`herb-img-${herbId}`);
-      const shimmer = document.getElementById(`herb-shimmer-${herbId}`);
-      const fallback = document.getElementById(`herb-fallback-${herbId}`);
-      if (img && !img.getAttribute('src')) return; // ignore empty initial src
-      if (shimmer) shimmer.classList.add('hidden');
-      if (fallback) fallback.classList.remove('hidden');
-    }
+    async function fetchStrictPartImages(herb) {
+      const queries = Array.isArray(herb.imgQueries) && herb.imgQueries.length > 0
+        ? herb.imgQueries
+        : [`${herb.latin} ${herb.part}`];
 
-    async function fetchWikiBotanicalImage(herb) {
-      const candidates = [];
+      const scoredMap = new Map();
 
-      // 1. PRIORITAS UTAMA: Wikimedia Commons Media Search API (fokus bagian fisik asli)
-      try {
-        const q = encodeURIComponent(herb.imgQuery || `${herb.latin} ${herb.part}`);
-        const commonsUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=6&gsrsearch=${q}&prop=imageinfo&iiprop=url|mime&iiurlwidth=640&format=json&origin=*`;
-        const res = await fetch(commonsUrl);
-        if (res.ok) {
+      // Telusuri query spesifik satu per satu di Wikimedia Commons (20 kandidat per query)
+      for (const qStr of queries) {
+        try {
+          const q = encodeURIComponent(qStr);
+          const commonsUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=20&gsrsearch=${q}&prop=imageinfo&iiprop=url|mime|extmetadata&iiurlwidth=640&format=json&origin=*`;
+          const res = await fetch(commonsUrl);
+          if (!res.ok) continue;
           const data = await res.json();
           const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
-          // Urutkan sesuai relevansi index pencarian
-          pages.sort((a, b) => (a.index || 99) - (b.index || 99));
+
           for (const p of pages) {
+            const sc = scoreCommonsCandidate(p, herb);
+            if (sc <= 0) continue;
             const info = p.imageinfo && p.imageinfo[0];
             if (!info) continue;
-            const mime = (info.mime || '').toLowerCase();
-            const titleL = (p.title || '').toLowerCase();
-            // Hanya ambil foto asli JPEG/PNG, hindari diagram/ilustrasi/peta/logo
-            if ((mime === 'image/jpeg' || mime === 'image/png') && !titleL.includes('map') && !titleL.includes('diagram') && !titleL.includes('illustration') && !titleL.includes('drawing')) {
-              candidates.push({
-                thumb: info.thumburl || info.url,
-                original: info.url || info.thumburl,
+            const thumb = info.thumburl || info.url;
+            const original = info.url || info.thumburl;
+            if (!thumb) continue;
+
+            const existing = scoredMap.get(original);
+            if (!existing || sc > existing.score) {
+              scoredMap.set(original, {
+                thumb,
+                original,
+                score: sc,
                 source: 'Wikimedia Commons'
               });
             }
-            if (candidates.length >= 5) break;
           }
-        }
-      } catch (e) {}
 
-      // 2. CADANGAN KEDUA: Wikipedia REST API jika Commons kosong
-      if (candidates.length === 0) {
+          // Jika sudah dapat minimal 3 foto skor tinggi (>= 60), tidak perlu lanjut ke query cadangan
+          const highQualityCount = [...scoredMap.values()].filter(x => x.score >= 60).length;
+          if (highQualityCount >= 3) break;
+        } catch (e) {}
+      }
+
+      const candidates = [...scoredMap.values()]
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 5)
+        .map(({ thumb, original, source }) => ({ thumb, original, source }));
+
+      // JANGAN PERNAH fallback ke Wikipedia summary untuk rimpang, kulit_kayu, batang, atau biji
+      const noWikiFallbackTypes = ['rimpang', 'kulit_kayu', 'batang', 'biji'];
+      if (candidates.length === 0 && !noWikiFallbackTypes.includes(herb.partType)) {
         const endpoints = [
           `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(herb.wikiTitle)}`,
           `https://id.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(herb.wikiId)}`
@@ -3016,7 +3134,7 @@
         return state.wikiImgCache[herb.id];
       }
 
-      // Offline or not found -> show elegant fallback
+      // Offline atau tidak ada foto yang lolos filter ketat -> tampilkan fallback elegan
       const shimmer = document.getElementById(`herb-shimmer-${herb.id}`);
       const fallback = document.getElementById(`herb-fallback-${herb.id}`);
       if (shimmer) shimmer.classList.add('hidden');
@@ -3135,7 +3253,7 @@
 
       let cached = state.wikiImgCache[herb.id];
       if (!cached || !cached.images || cached.images.length === 0) {
-        cached = await fetchWikiBotanicalImage(herb);
+        cached = await fetchStrictPartImages(herb);
       }
 
       const imgs = cached && cached.images ? cached.images : [];
