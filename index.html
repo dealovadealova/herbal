@@ -731,45 +731,6 @@
     </div>
   </div>
 
-  <!-- ==================== PWA INSTALL GUIDE MODAL ==================== -->
-  <div id="pwa-guide-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4 no-print" onclick="if(event.target.id==='pwa-guide-modal') closePwaGuideModal()">
-    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-emerald-900/10" onclick="event.stopPropagation()">
-      <div class="bg-gradient-to-r from-[#14532d] to-botanical-primaryLight text-white p-5 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center">
-            <i data-lucide="smartphone" class="w-5 h-5 text-botanical-gold"></i>
-          </div>
-          <div>
-            <h3 class="font-serif font-extrabold text-lg leading-tight">Instal Aplikasi HerbaFlow</h3>
-            <p class="text-xs text-emerald-100/90">Buka instan dari Layar Utama seperti aplikasi asli</p>
-          </div>
-        </div>
-        <button onclick="closePwaGuideModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-
-      <div class="p-5 space-y-4">
-        <!-- Live Status Badges -->
-        <div class="flex flex-wrap gap-2">
-          <span id="pwa-status-network" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-bold border border-emerald-200">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Online
-          </span>
-          <span id="pwa-status-mode" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-900 text-xs font-bold border border-amber-200">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Siap Diinstal (PWA)
-          </span>
-        </div>
-
-        <!-- Dynamic Instructions (iOS / Android / Desktop) -->
-        <div id="pwa-guide-steps" class="space-y-2.5 text-xs sm:text-sm text-gray-700"></div>
-
-        <button onclick="closePwaGuideModal()" class="w-full py-2.5 rounded-xl bg-botanical-primary hover:bg-botanical-primaryLight text-white font-bold text-sm transition-colors">
-          Mengerti
-        </button>
-      </div>
-    </div>
-  </div>
-
   <!-- ==================== TOAST CONTAINER ==================== -->
   <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full no-print"></div>
 
@@ -2327,11 +2288,6 @@
         const c = localStorage.getItem('herbaflow_v2_custom');
         if (c) state.customRecipes = JSON.parse(c);
 
-        // Hapus otomatis seluruh cache foto versi lama (selain v5 strict)
-        const keysToRemove = [];
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          if (k && k.startsWith('herbaflow_img_v') && k !== 'herbaflow_img_v5_strict_part') {
         // Hapus otomatis seluruh cache foto versi lama (selain v6 fast)
         const keysToRemove = [];
         for (let i = 0; i < localStorage.length; i++) {
@@ -4192,134 +4148,9 @@ self.addEventListener('fetch', (event) => {
       safeCreateIcons();
     }
 
-      // 4. Listen for native install prompt (Android Chrome / Desktop Chrome / Edge)
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        state.deferredPwaPrompt = e;
-        showPwaBannerIfAllowed();
-      });
-
-      window.addEventListener('appinstalled', () => {
-        state.deferredPwaPrompt = null;
-        document.getElementById('pwa-floating-banner')?.classList.add('hidden');
-        const headerBtn = document.getElementById('btn-pwa-install-header');
-        if (headerBtn) headerBtn.classList.add('hidden');
-        showToast('HerbaFlow berhasil diinstal ke perangkat Anda!');
-      });
-
-      // Hide install UI if already running in standalone PWA mode
-      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-      if (isStandalone) {
-        document.getElementById('btn-pwa-install-header')?.classList.add('hidden');
-      } else {
-        setTimeout(showPwaBannerIfAllowed, 3500);
-      }
-
-      window.addEventListener('online', updatePwaStatusBadges);
-      window.addEventListener('offline', updatePwaStatusBadges);
-    }
-
-    function attachDynamicManifest(icon192, icon512) {
-      try {
-        const manifest = {
-          name: "HerbaFlow — Peracik Herbal Alami & Flowchart",
-          short_name: "HerbaFlow",
-          description: "Aplikasi Peracik Herbal Alami 100% Offline & Gratis dengan 40 Resep, 32 Khasanah Herbal, & Flowchart 5 Tahap.",
-          start_url: "./",
-          display: "standalone",
-          background_color: "#FAF8F4",
-          theme_color: "#14532d",
-          icons: [
-            ...(icon192 ? [{ src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" }] : []),
-            ...(icon512 ? [{ src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }] : [])
-          ]
-        };
-        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-        const manifestLink = document.getElementById('pwa-manifest-link');
-        if (manifestLink) manifestLink.href = URL.createObjectURL(blob);
-      } catch (e) {}
-    }
-
-    function showPwaBannerIfAllowed() {
-      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-      if (isStandalone || sessionStorage.getItem('herbaflow_pwa_banner_dismissed') === '1') return;
-      const banner = document.getElementById('pwa-floating-banner');
-      if (banner) {
-        banner.classList.remove('hidden');
-        lucide.createIcons();
-      }
-    }
-
-    function dismissPwaBanner() {
-      sessionStorage.setItem('herbaflow_pwa_banner_dismissed', '1');
-      document.getElementById('pwa-floating-banner')?.classList.add('hidden');
-    }
-
-    async function triggerPwaInstall() {
-      if (state.deferredPwaPrompt) {
-        try {
-          state.deferredPwaPrompt.prompt();
-          const { outcome } = await state.deferredPwaPrompt.userChoice;
-          if (outcome === 'accepted') {
-            document.getElementById('pwa-floating-banner')?.classList.add('hidden');
-          }
-          state.deferredPwaPrompt = null;
-          return;
-        } catch (e) {}
-      }
-      openPwaGuideModal();
-    }
-
-    function updatePwaStatusBadges() {
-      const netEl = document.getElementById('pwa-status-network');
-      const modeEl = document.getElementById('pwa-status-mode');
-      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-      if (netEl) {
-        netEl.innerHTML = navigator.onLine
-          ? '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Online (Siap Sinkron Foto)'
-          : '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Offline (Resep Tetap Aktif)';
-      }
-      if (modeEl) {
-        modeEl.innerHTML = isStandalone
-          ? '<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Sudah Terinstal'
-          : '<i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Siap Diinstal (PWA)';
-      }
-      lucide.createIcons();
-    }
-
-    function openPwaGuideModal() {
-      const modal = document.getElementById('pwa-guide-modal');
-      const stepsEl = document.getElementById('pwa-guide-steps');
-      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-
-      if (isIos) {
-        stepsEl.innerHTML = `
-          <div class="p-3.5 rounded-2xl bg-botanical-sageSoft/70 border border-emerald-200 space-y-2">
-            <div class="font-extrabold text-botanical-primary">Cara Instal di iPhone / iPad (Safari):</div>
-            <p>1. Ketuk ikon <strong>Bagikan (Share)</strong> <span class="px-1.5 py-0.5 rounded bg-white border text-xs">⬆️</span> di bagian bawah layar Safari.</p>
-            <p>2. Gulir ke bawah lalu pilih <strong>"Tambahkan ke Layar Utama"</strong> (Add to Home Screen).</p>
-            <p>3. Ketuk <strong>Tambah (Add)</strong> di pojok kanan atas.</p>
-          </div>
-        `;
-      } else {
-        stepsEl.innerHTML = `
-          <div class="p-3.5 rounded-2xl bg-botanical-sageSoft/70 border border-emerald-200 space-y-2">
-            <div class="font-extrabold text-botanical-primary">Cara Instal di Android (Chrome) / Desktop:</div>
-            <p>1. Ketuk ikon menu <strong>titik tiga (⋮)</strong> di pojok kanan atas browser (atau ikon instal di ujung kanan kolom alamat PC).</p>
-            <p>2. Pilih <strong>"Instal aplikasi"</strong> atau <strong>"Tambahkan ke Layar Utama"</strong>.</p>
-            <p>3. Klik <strong>Instal</strong>, dan ikon HerbaFlow langsung muncul di Layar Utama Anda.</p>
-          </div>
-        `;
-      }
-
-      updatePwaStatusBadges();
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      lucide.createIcons();
-    }
-
     function closePwaGuideModal() {
       const modal = document.getElementById('pwa-guide-modal');
+      if (!modal) return;
       modal.classList.add('hidden');
       modal.classList.remove('flex');
     }
